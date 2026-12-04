@@ -4,13 +4,23 @@
  * the demo where it was. "Reset demo" clears it back to mockData.js.
  */
 import { createContext, useContext, useEffect, useReducer } from 'react';
-import { allProducts, initialPlans } from '../data/mockData.js';
+import { account, allProducts, initialPlans } from '../data/mockData.js';
+import { setMonthsAhead, today, toISO } from '../lib/format.js';
 
 const STORAGE_KEY = 'auto-invest-prototype:v1';
 
 const initialState = {
   plans: initialPlans,
   hideIntro: false, // "Don't show this again" on the setup intro
+  // Demo panel switches (bottom left). Each one turns on a state from the designs.
+  demo: {
+    fees: false, // "Setup when fees are existing": € 1,00 fee + "Includes fees and costs"
+    lowBalance: true, // Not enough cash: "Add funds" alerts in setup
+    creationError: false, // Submitting a plan fails: "Something went wrong"
+    maintenance: false, // Setup is closed: "Maintenance in progress"
+    planLimit: false, // "Active plan limit reached"
+    monthsAhead: 0, // Fast-forward the clock so plans execute
+  },
 };
 
 function reducer(state, action) {
@@ -35,7 +45,10 @@ function reducer(state, action) {
         changes: { status: 'active', pauseFrom: undefined, pauseUntil: undefined },
       });
     case 'cancelPlan':
-      return reducer(state, { type: 'updatePlan', id: action.id, changes: { status: 'inactive' } });
+      // cancelledOn stops the plan buying more in the Portfolio tab, even after fast-forwarding.
+      return reducer(state, { type: 'updatePlan', id: action.id, changes: { status: 'inactive', cancelledOn: toISO(today()) } });
+    case 'setDemo':
+      return { ...state, demo: { ...state.demo, ...action.changes } };
     case 'setHideIntro':
       return { ...state, hideIntro: action.value };
     case 'reset':
@@ -48,7 +61,7 @@ function reducer(state, action) {
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return saved ? { ...initialState, ...saved } : initialState;
+    return saved ? { ...initialState, ...saved, demo: { ...initialState.demo, ...saved.demo } } : initialState;
   } catch {
     return initialState;
   }
@@ -58,6 +71,7 @@ const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
+  setMonthsAhead(state.demo?.monthsAhead ?? 0); // before children render, so every date uses it
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
@@ -67,6 +81,16 @@ export function StoreProvider({ children }) {
 export function useStore() {
   return useContext(StoreContext);
 }
+
+/** Account numbers, adjusted by the "Low balance" demo switch. */
+export function useAccount() {
+  const { state } = useStore();
+  if (state.demo.lowBalance) return account;
+  return { ...account, availableToTrade: account.availableBalance };
+}
+
+/** Fee per execution, set by the "Fees" demo switch. */
+export const feeFor = (demo) => (demo.fees ? 1 : 0);
 
 export const productById = (id) => allProducts.find((p) => p.id === id);
 

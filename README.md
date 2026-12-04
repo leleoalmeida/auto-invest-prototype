@@ -36,7 +36,16 @@ and upload the `dist/` folder.
   Invest* table, computed from the plans: every past execution (skipping paused dates) buys the plan amount. Filter
   with the *All* dropdown; *View all plans* jumps to the Auto Invest tab. New plans only show up here after their
   first execution date has passed.
-- Everything you do is saved in the browser (localStorage). **Reset demo** (bottom left) returns to the starting data.
+- **Demo panel** (the *Demo* button, bottom left) switches on the states from the designs:
+  - *Fees*: € 1,00 per order, "Includes fees and costs" in the summary, fees subtracted in Portfolio Total P/L
+  - *Low balance* (on by default): "Add funds" alerts on the amount step and the confirmation
+  - *Creation error*: submitting a plan shows "Something went wrong" (Okay goes back to the summary)
+  - *Maintenance*: opening setup shows a loader, then "Maintenance in progress"
+  - *Plan limit reached*: "Active plan limit reached" with *Manage plans*; Next is disabled
+  - *Today is…*: fast-forward the clock month by month so plans execute and fill the Portfolio tab
+- An amount below the € 1 minimum turns red with "Enter an amount equal to or higher than €1".
+- Everything you do (plans and demo settings) is saved in the browser (localStorage). **Reset demo** inside the demo
+  panel returns to the starting data.
 
 ## Where things are
 
@@ -49,6 +58,7 @@ src/
   styles/tokens.css         ← colours, spacing, radii, shadows, type styles (names match Figma variables)
   components/ui/            ← Button, IconButton, SelectionDropdown, DropdownMenu, Modal, Alert…
   components/shell/         ← side nav, search bar + Place order menu, account overview, Portfolio tabs
+  components/demo/          ← the Demo panel (switches, fast-forward clock, Reset demo)
   features/setup/           ← the "Set up Auto Invest" side panel and all its steps (also used for Edit)
   features/autoInvest/      ← the Auto Invest tab and the pause / resume / cancel actions
   features/portfolio/       ← the Portfolio tab (regular holdings + "via Auto Invest" table)
@@ -65,6 +75,7 @@ App.jsx                     ← which tab, panel and modal is open
 | Change copy or columns on the Auto Invest tab | `src/features/autoInvest/AutoInvestPage.jsx` |
 | Change the static Shares / ETF holdings | `shares` and `trackers` in `src/features/portfolio/PortfolioPage.jsx` |
 | Change how Auto Invest P/L is faked | `src/lib/positions.js` |
+| Add a demo switch | add a key to `demo` in `src/state/store.jsx`, list it in `src/components/demo/DemoPanel.jsx`, read `state.demo.yourKey` where it matters |
 | Change a colour or spacing everywhere | `src/styles/tokens.css` |
 | Add frequencies, execution days or amount presets | `frequencies`, `executionDays`, `amountPresets` in `mockData.js` |
 
@@ -74,7 +85,7 @@ After changing `mockData.js`, click **Reset demo** so the browser picks up the n
 
 1. ✅ Core loop (desktop): setup flow, Auto Invest tab, plan actions, empty state
 2. ✅ Portfolio integration: "Trackers (ETFs) via Auto Invest" table fed by the plans
-3. Demo panel: toggles for fees, errors, maintenance mode, low balance
+3. ✅ Demo panel: toggles for fees, errors, maintenance mode, low balance, plan limit, fast-forward
 4. Mobile layouts
 5. Stretch: sell flow, Orders/Transactions rows, notifications
 

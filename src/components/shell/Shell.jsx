@@ -3,9 +3,9 @@
  * "Place order" entry point, account overview bar and the Portfolio tabs.
  */
 import { useEffect, useRef, useState } from 'react';
-import { account } from '../../data/mockData.js';
 import { money } from '../../lib/format.js';
 import { IconButton } from '../ui/ui.jsx';
+import { useAccount } from '../../state/store.jsx';
 import logo from '../../assets/icons/logo.svg';
 import navMarket from '../../assets/icons/nav-market.svg';
 import navFavourites from '../../assets/icons/nav-favourites.svg';
@@ -154,6 +154,7 @@ function Stat({ label, value, underline, negative, width = 164, children }) {
 }
 
 export function AccountOverview() {
+  const account = useAccount();
   return (
     <section className="overview" aria-label="Account overview">
       <div className="overview__inner">

@@ -9,6 +9,7 @@ import AutoInvestPage from './features/autoInvest/AutoInvestPage.jsx';
 import PortfolioPage from './features/portfolio/PortfolioPage.jsx';
 import { CancelPlanModal, PausePanel, ResumePlanModal, SuccessModal } from './features/autoInvest/PlanActions.jsx';
 import { useStore } from './state/store.jsx';
+import DemoPanel from './components/demo/DemoPanel.jsx';
 
 function Placeholder({ title, note }) {
   return (
@@ -66,18 +67,14 @@ export default function App() {
       {modal?.type === 'resume' && <ResumePlanModal plan={modal.plan} onClose={() => setModal(null)} onDone={showSuccess} />}
       {modal?.type === 'success' && <SuccessModal title={modal.title} text={modal.text} onClose={() => setModal(null)} />}
 
-      <button
-        type="button"
-        className="reset-demo"
-        onClick={() => {
+      <DemoPanel
+        onReset={() => {
           dispatch({ type: 'reset' });
           setPanel(null);
           setModal(null);
           setTab('autoInvest');
         }}
-      >
-        Reset demo
-      </button>
+      />
     </div>
   );
 }

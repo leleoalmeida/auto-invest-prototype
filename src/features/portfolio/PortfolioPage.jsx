@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { autoInvestPositions } from '../../lib/positions.js';
-import { useStore } from '../../state/store.jsx';
+import { feeFor, useStore } from '../../state/store.jsx';
 import { IconButton, TypeBadge } from '../../components/ui/ui.jsx';
 import { Pagination } from '../autoInvest/AutoInvestPage.jsx';
 import downloadButton from '../../assets/icons/download-button.svg';
@@ -206,7 +206,7 @@ function AutoInvestTable({ positions, onViewPlans }) {
 export default function PortfolioPage({ onViewPlans }) {
   const { state } = useStore();
   const [filter, setFilter] = useState('all');
-  const positions = autoInvestPositions(state.plans);
+  const positions = autoInvestPositions(state.plans, { fee: feeFor(state.demo) });
   const show = (key) => filter === 'all' || filter === key;
 
   return (

@@ -7,9 +7,8 @@
  * The same panel handles editing an existing plan (mode "edit"): it opens
  * on the amount step with the plan's values and saves instead of creating.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  account,
   amountPresets,
   etfs,
   allProducts,
@@ -19,7 +18,7 @@ import {
   minimumAmount,
 } from '../../data/mockData.js';
 import { dateLong, dateShort, money, moneyTight, monthYear, ordinal, signed, upcomingDates } from '../../lib/format.js';
-import { newPlanId, productById, useStore } from '../../state/store.jsx';
+import { feeFor, newPlanId, productById, useAccount, useStore } from '../../state/store.jsx';
 import { Alert, Button, IconButton, SelectionDropdown, TypeBadge } from '../../components/ui/ui.jsx';
 import closeButton from '../../assets/icons/close-button.svg';
 import chevronLeft from '../../assets/icons/chevron-left.svg';
@@ -36,6 +35,8 @@ import visualTelescope from '../../assets/icons/visual-telescope.svg';
 import successCheck from '../../assets/icons/success-check.svg';
 import exclamation from '../../assets/icons/exclamation.svg';
 import lightbulb from '../../assets/icons/lightbulb.svg';
+import gearError from '../../assets/icons/gear-error.svg';
+import gearMaintenance from '../../assets/icons/gear-maintenance.svg';
 import checkAnimation from '../../assets/check-animation.mp4';
 import './setup.css';
 
@@ -216,10 +217,12 @@ function ProductLine({ product, onChange }) {
 }
 
 /* Step 4 + 5 -------------------------------------------------------------- */
-function AmountStep({ product, draft, setDraft, onNext, onChangeProduct }) {
+function AmountStep({ product, draft, setDraft, onNext, onChangeProduct, planLimit, onManagePlans }) {
+  const account = useAccount();
   const [text, setText] = useState(draft.amount ? formatInput(draft.amount) : '');
   const amount = parseAmount(text);
-  const valid = amount >= minimumAmount;
+  const belowMinimum = amount > 0 && amount < minimumAmount;
+  const valid = amount >= minimumAmount && !planLimit;
 
   const setAmount = (n) => {
     setText(formatInput(n));
@@ -228,10 +231,22 @@ function AmountStep({ product, draft, setDraft, onNext, onChangeProduct }) {
 
   return (
     <div className="panel-block">
+      {planLimit && (
+        <Alert icon={exclamation}>
+          <p>
+            <strong className="body-medium">Active plan limit reached</strong>
+            <br />
+            You have 100 active Auto Invest plans. Cancel an existing plan before setting up a new one.
+          </p>
+          <Button variant="outline" onClick={onManagePlans}>
+            Manage plans
+          </Button>
+        </Alert>
+      )}
       <ProductLine product={product} onChange={onChangeProduct} />
       <div className="setup-controls">
         <p className="h4">Enter amount</p>
-        <label className={`amount-input ${text ? 'has-value' : ''}`}>
+        <label className={`amount-input ${text ? 'has-value' : ''} ${belowMinimum ? 'is-error' : ''}`}>
           <span className="amount-input__currency">€</span>
           <input
             autoFocus
@@ -244,11 +259,15 @@ function AmountStep({ product, draft, setDraft, onNext, onChangeProduct }) {
               setText(clean);
               setDraft((d) => ({ ...d, amount: parseAmount(clean) }));
             }}
-            onBlur={() => valid && setText(formatInput(amount))}
+            onBlur={() => amount >= minimumAmount && setText(formatInput(amount))}
             onKeyDown={(e) => e.key === 'Enter' && valid && onNext()}
           />
         </label>
-        <p className="body-small subdued">Minimum amount: {moneyTight(minimumAmount)}</p>
+        {belowMinimum ? (
+          <p className="body-small error-text">Enter an amount equal to or higher than {moneyTight(minimumAmount).replace(',00', '')}</p>
+        ) : (
+          <p className="body-small subdued">Minimum amount: {moneyTight(minimumAmount)}</p>
+        )}
         {!text ? (
           <div className="amount-presets">
             {amountPresets.map((n) => (
@@ -271,6 +290,11 @@ function AmountStep({ product, draft, setDraft, onNext, onChangeProduct }) {
         Next
       </Button>
       <p className="body-small subdued center">Available balance {money(account.availableBalance)}</p>
+      {valid && amount > account.availableToTrade && (
+        <Alert icon={exclamation}>
+          <p>Add funds to your account to make sure your next Auto Invest order goes through.</p>
+        </Alert>
+      )}
     </div>
   );
 }
@@ -286,6 +310,8 @@ function formatInput(n) {
 
 /* Step 6 ------------------------------------------------------------------ */
 function SummaryStep({ product, draft, setDraft, onSubmit, submitLabel }) {
+  const { state } = useStore();
+  const fee = feeFor(state.demo);
   const firstOptions = upcomingDates(draft.executionDay, 6);
   const lastOptions = upcomingDates(draft.executionDay, 18).slice(5);
 
@@ -297,6 +323,7 @@ function SummaryStep({ product, draft, setDraft, onSubmit, submitLabel }) {
       <div className="summary-head">
         <p className="h4">{product.name}</p>
         <p className="summary-head__amount">{moneyTight(draft.amount)}</p>
+        {fee > 0 && <p className="body-small subdued">Includes fees and costs</p>}
       </div>
       <div className="stack-12">
         <SelectionDropdown
@@ -336,7 +363,7 @@ function SummaryStep({ product, draft, setDraft, onSubmit, submitLabel }) {
         </div>
         <div className="kv">
           <span className="body-small subdued">Estimated DEGIRO fees</span>
-          <span className="body-medium">{money(0)}</span>
+          <span className="body-medium">{money(fee)}</span>
         </div>
         <div className="stack-4">
           <span className="link body-medium">Download the Costs and Charges Report</span>
@@ -359,8 +386,37 @@ function ProcessingStep({ onDone }) {
   );
 }
 
+/* Error and maintenance screens (Figma: "Error screens", "in case of maintenance") */
+function StatusScreen({ icon, title, text, onOk }) {
+  return (
+    <div className="panel-block status-screen">
+      <img src={icon} alt="" width="64" height="64" />
+      <div className="stack-12">
+        <h3 className="status-screen__title">{title}</h3>
+        <p className="body-regular">{text}</p>
+      </div>
+      <Button full onClick={onOk}>
+        Okay
+      </Button>
+    </div>
+  );
+}
+
+function LoadingStep({ onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 900);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  return (
+    <div className="loading-step">
+      <span className="spinner" aria-label="Loading" />
+    </div>
+  );
+}
+
 /* Step 8 ------------------------------------------------------------------ */
 function ConfirmationStep({ product, plan, mode, onAnother, onDone, onGoToPage }) {
+  const account = useAccount();
   const lowBalance = plan.amount > account.availableToTrade;
   return (
     <div className="panel-block panel-block--confirm">
@@ -427,7 +483,9 @@ const defaultDraft = () => ({
 export default function SetupPanel({ mode = 'create', plan, productId, onClose, onGoToAutoInvest }) {
   const { state, dispatch } = useStore();
 
-  const startStep = mode === 'edit' || productId ? 'amount' : state.hideIntro ? 'choose' : 'intro';
+  const { demo } = state;
+  const firstStep = mode === 'edit' || productId ? 'amount' : state.hideIntro ? 'choose' : 'intro';
+  const startStep = demo.maintenance && mode === 'create' ? 'loading' : firstStep;
   const [step, setStep] = useState(startStep);
   const [history, setHistory] = useState([]);
   const [draft, setDraft] = useState(() =>
@@ -447,8 +505,13 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
   const product = draft.productId ? productById(draft.productId) : null;
   const title = mode === 'edit' ? 'Edit Auto Invest plan' : 'Set up Auto Invest';
   const canGoBack = history.length > 0 && ['choose', 'amount', 'summary'].includes(step);
+  const statusStep = ['loading', 'maintenance', 'error'].includes(step);
 
   const submit = () => {
+    if (demo.creationError) {
+      setStep('error');
+      return;
+    }
     if (mode === 'edit') {
       const changes = {
         amount: draft.amount,
@@ -477,8 +540,25 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
 
   return (
     <aside className="side-panel" aria-label={title}>
-      {step !== 'processing' && <PanelHeader title={title} onBack={canGoBack ? back : undefined} onClose={onClose} />}
+      {step !== 'processing' && <PanelHeader title={title} onBack={canGoBack && !statusStep ? back : undefined} onClose={onClose} />}
       <div className="side-panel__scroll">
+        {step === 'loading' && <LoadingStep onDone={() => setStep('maintenance')} />}
+        {step === 'maintenance' && (
+          <StatusScreen
+            icon={gearMaintenance}
+            title="Maintenance in progress"
+            text="You can't set up Auto Invest right now. Please try again in a few hours."
+            onOk={onClose}
+          />
+        )}
+        {step === 'error' && (
+          <StatusScreen
+            icon={gearError}
+            title="Something went wrong"
+            text="We couldn't complete this action. Please try again."
+            onOk={() => setStep('summary')}
+          />
+        )}
         {step === 'intro' && (
           <IntroStep
             hideIntro={state.hideIntro}
@@ -501,6 +581,11 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
             setDraft={setDraft}
             onNext={() => go('summary')}
             onChangeProduct={mode === 'edit' ? undefined : () => go('choose')}
+            planLimit={demo.planLimit && mode === 'create'}
+            onManagePlans={() => {
+              onGoToAutoInvest();
+              onClose();
+            }}
           />
         )}
         {step === 'summary' && product && (

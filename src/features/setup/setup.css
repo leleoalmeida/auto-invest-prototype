@@ -183,3 +183,22 @@
 .processing video { width: 160px; height: 160px; }
 .success-check { width: 64px; height: 64px; padding: 11px; box-sizing: border-box; }
 .panel-block--confirm .link { font: inherit; color: var(--interactive); }
+
+/* Demo states: below minimum, errors, maintenance ------------------------- */
+.amount-input.is-error,
+.amount-input.is-error input { color: var(--negative); }
+.error-text { color: var(--negative); }
+
+.status-screen { padding-top: 40px; gap: var(--space-060); }
+.status-screen__title { font-size: 16px; line-height: 24px; font-weight: 400; }
+
+.loading-step { display: flex; justify-content: center; padding-top: 40px; }
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-subdued);
+  border-top-color: var(--interactive);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

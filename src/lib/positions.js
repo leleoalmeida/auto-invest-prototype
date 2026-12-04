@@ -7,9 +7,6 @@
 import { executionsBetween, fromISO, isPausedOn, today } from './format.js';
 import { productById } from '../state/store.jsx';
 
-/* Illustrative transaction cost per execution, used for Total P/L. */
-export const feePerExecution = 1;
-
 /* -3% … +5%, fixed per product so numbers do not jump between renders. */
 function drift(id) {
   let h = 0;
@@ -17,10 +14,12 @@ function drift(id) {
   return -0.03 + (h % 80) / 1000;
 }
 
-export function autoInvestPositions(plans, until = today()) {
+/** @param fee cost per execution (the demo panel's Fees switch), subtracted in Total P/L */
+export function autoInvestPositions(plans, { fee = 0, until = today() } = {}) {
   const byProduct = new Map();
   for (const plan of plans) {
-    const runs = executionsBetween(plan, fromISO(plan.firstExecution), until).filter((iso) => !isPausedOn(plan, iso));
+    const end = plan.cancelledOn && fromISO(plan.cancelledOn) < until ? fromISO(plan.cancelledOn) : until;
+    const runs = executionsBetween(plan, fromISO(plan.firstExecution), end).filter((iso) => !isPausedOn(plan, iso));
     if (!runs.length) continue;
     const entry = byProduct.get(plan.productId) ?? { invested: 0, executions: 0, planIds: [] };
     entry.invested += runs.length * plan.amount;
@@ -46,7 +45,7 @@ export function autoInvestPositions(plans, until = today()) {
       dayPLPct: product.changePct,
       unrealised,
       unrealisedPct: (unrealised / invested) * 100,
-      totalPL: unrealised - executions * feePerExecution,
+      totalPL: unrealised - executions * fee,
     };
   });
 }

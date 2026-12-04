@@ -42,9 +42,16 @@ export const monthYear = (iso) => {
 
 export const monthsPerPeriod = { Monthly: 1, Quarterly: 3, 'Semi-annually': 6, Annually: 12 };
 
+/* The demo panel can move the clock forward by whole months ("fast-forward"). */
+let monthsAhead = 0;
+export const setMonthsAhead = (n) => {
+  monthsAhead = n;
+};
+
 export const today = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
+  if (monthsAhead) d.setMonth(d.getMonth() + monthsAhead);
   return d;
 };
 
