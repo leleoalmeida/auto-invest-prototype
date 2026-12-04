@@ -5,8 +5,7 @@
  * shows it as a swipe).
  */
 import { useState } from 'react';
-import { autoInvestPositions } from '../../lib/positions.js';
-import { feeFor, useStore } from '../../state/store.jsx';
+import { useActivity } from '../../lib/activity.js';
 import { IconButton } from '../../components/ui/ui.jsx';
 import { shares, trackers } from './PortfolioPage.jsx';
 import downloadButton from '../../assets/icons/download-button.svg';
@@ -24,7 +23,7 @@ const filters = [
   { value: 'autoInvest', label: 'Auto Invest' },
 ];
 
-function Row({ id, name, sub, value, dayPL, dayPLPct, openId, setOpenId }) {
+function Row({ id, name, sub, value, dayPL, dayPLPct, openId, setOpenId, onSell }) {
   const open = openId === id;
   return (
     <div className={`m-pos ${open ? 'is-open' : ''}`}>
@@ -49,7 +48,7 @@ function Row({ id, name, sub, value, dayPL, dayPLPct, openId, setOpenId }) {
         </span>
       </button>
       <span className="m-pos__actions" aria-hidden={!open}>
-        <button type="button" className="tiny-trade tiny-trade--sell" tabIndex={open ? 0 : -1}>
+        <button type="button" className="tiny-trade tiny-trade--sell" tabIndex={open ? 0 : -1} aria-label={`Sell ${name}`} onClick={onSell}>
           S
         </button>
       </span>
@@ -73,11 +72,10 @@ function Section({ title, head, children }) {
   );
 }
 
-export default function PortfolioMobile({ onViewPlans }) {
-  const { state } = useStore();
+export default function PortfolioMobile({ onViewPlans, onSell }) {
   const [filter, setFilter] = useState('open');
   const [openId, setOpenId] = useState(null);
-  const positions = autoInvestPositions(state.plans, { fee: feeFor(state.demo) });
+  const { positions } = useActivity();
   const rowProps = { openId, setOpenId };
 
   return (
@@ -136,6 +134,7 @@ export default function PortfolioMobile({ onViewPlans }) {
             value={p.value}
             dayPL={p.dayPL}
             dayPLPct={p.dayPLPct}
+            onSell={() => onSell(p.product.id)}
             {...rowProps}
           />
         ))}

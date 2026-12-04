@@ -50,7 +50,7 @@ function NavItem({ item, active, onClick }) {
   );
 }
 
-export function SideNav({ active, onNavigate }) {
+export function SideNav({ active, onNavigate, badges = {} }) {
   return (
     <nav className="side-nav" aria-label="Main">
       <div className="side-nav__logo">
@@ -58,7 +58,7 @@ export function SideNav({ active, onNavigate }) {
       </div>
       <div className="side-nav__group side-nav__group--grow">
         {topNav.map((item) => (
-          <NavItem key={item.id} item={item} active={active === item.id} onClick={() => onNavigate(item.id)} />
+          <NavItem key={item.id} item={badges[item.id] ? { ...item, badge: badges[item.id] } : item} active={active === item.id} onClick={() => onNavigate(item.id)} />
         ))}
       </div>
       <div className="side-nav__group">
@@ -190,12 +190,14 @@ export function AccountOverview() {
   );
 }
 
-export function PortfolioTabs({ active, onChange }) {
-  const tabs = [
-    { id: 'portfolio', label: 'Portfolio' },
-    { id: 'autoInvest', label: 'Auto Invest', isNew: true },
-    { id: 'lending', label: 'Securities Lending' },
-  ];
+const portfolioTabs = [
+  { id: 'portfolio', label: 'Portfolio' },
+  { id: 'autoInvest', label: 'Auto Invest', isNew: true },
+  { id: 'lending', label: 'Securities Lending' },
+];
+
+/** Tab bar under the account overview. Defaults to the Portfolio tabs; the Inbox passes its own. */
+export function PortfolioTabs({ active, onChange, tabs = portfolioTabs }) {
   return (
     <div className="tabbar" role="tablist">
       <div className="tabbar__inner">
@@ -210,6 +212,7 @@ export function PortfolioTabs({ active, onChange }) {
           >
             {t.label}
             {t.isNew && <span className="new-tag">New</span>}
+            {t.badge > 0 && <span className="tab__badge">{t.badge}</span>}
           </button>
         ))}
       </div>

@@ -14,6 +14,9 @@ import { useStore } from './state/store.jsx';
 import DemoPanel from './components/demo/DemoPanel.jsx';
 import { MobileNavBar, MobileTabBar } from './components/shell/MobileShell.jsx';
 import { useIsMobile } from './lib/useIsMobile.js';
+import SellPanel from './features/sell/SellPanel.jsx';
+import InboxPage, { useUnreadCount } from './features/inbox/InboxPage.jsx';
+import PushNotifications from './features/inbox/PushNotifications.jsx';
 
 function Placeholder({ title, note }) {
   return (
@@ -27,8 +30,12 @@ function Placeholder({ title, note }) {
 export default function App() {
   const { dispatch } = useStore();
   const isMobile = useIsMobile();
-  const [tab, setTab] = useState('autoInvest');
-  // panel: null | { type: 'setup', productId? } | { type: 'edit', plan } | { type: 'pause', plan }
+  const unread = useUnreadCount();
+  // section: the side nav / bottom tab bar item ('portfolio' or 'inbox')
+  const [section, setSection] = useState('portfolio');
+  const [tab, setTab] = useState('autoInvest'); // Portfolio tabs
+  const [inboxTab, setInboxTab] = useState('messages');
+  // panel: null | { type: 'setup', productId? } | { type: 'edit', plan } | { type: 'pause', plan } | { type: 'sell', productId }
   const [panel, setPanel] = useState(null);
   // modal: null | { type: 'cancel' | 'resume', plan } | { type: 'success', title, text }
   const [modal, setModal] = useState(null);
@@ -40,6 +47,15 @@ export default function App() {
     setModal({ type: 'success', ...content });
   };
 
+  const goTo = (nextSection, nextTab) => {
+    setSection(nextSection);
+    if (nextSection === 'portfolio' && nextTab) setTab(nextTab);
+    if (nextSection === 'inbox' && nextTab) setInboxTab(nextTab);
+    setPanel(null);
+    window.scrollTo(0, 0);
+  };
+  const openSell = (productId) => setPanel({ type: 'sell', productId, key: Date.now() });
+
   const onPlanAction = (action, plan) => {
     if (action === 'edit') setPanel({ type: 'edit', plan, key: Date.now() });
     if (action === 'pause') setPanel({ type: 'pause', plan, key: Date.now() });
@@ -48,34 +64,61 @@ export default function App() {
 
   return (
     <div className="app">
-      {!isMobile && <SideNav active="portfolio" onNavigate={() => {}} />}
+      {!isMobile && (
+        <SideNav active={section} badges={{ inbox: unread }} onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)} />
+      )}
       <main className="app-main">
         {isMobile ? (
-          <MobileNavBar onBack={() => setTab('portfolio')} />
+          <MobileNavBar onBack={() => goTo('portfolio', 'portfolio')} />
         ) : (
           <>
             <SearchBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />
             <AccountOverview />
           </>
         )}
-        <PortfolioTabs active={tab} onChange={setTab} />
 
-        {tab === 'autoInvest' &&
-          (isMobile ? <AutoInvestMobile onSetup={openSetup} onAction={onPlanAction} /> : <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />)}
-        {tab === 'portfolio' &&
-          (isMobile ? <PortfolioMobile onViewPlans={() => setTab('autoInvest')} /> : <PortfolioPage onViewPlans={() => setTab('autoInvest')} />)}
-        {tab === 'lending' && <Placeholder title="Securities Lending" note="Not part of this prototype." />}
+        {section === 'portfolio' && (
+          <>
+            <PortfolioTabs active={tab} onChange={setTab} />
+            {tab === 'autoInvest' &&
+              (isMobile ? <AutoInvestMobile onSetup={openSetup} onAction={onPlanAction} /> : <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />)}
+            {tab === 'portfolio' &&
+              (isMobile ? (
+                <PortfolioMobile onViewPlans={() => setTab('autoInvest')} onSell={openSell} />
+              ) : (
+                <PortfolioPage onViewPlans={() => setTab('autoInvest')} onSell={openSell} />
+              ))}
+            {tab === 'lending' && <Placeholder title="Securities Lending" note="Not part of this prototype." />}
+          </>
+        )}
+        {section === 'inbox' && (
+          <InboxPage
+            tab={inboxTab}
+            onTab={setInboxTab}
+            onEditPlan={(plan) => onPlanAction('edit', plan)}
+            onSell={openSell}
+            onGoToAutoInvest={() => goTo('portfolio', 'autoInvest')}
+          />
+        )}
       </main>
-      {isMobile && <MobileTabBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />}
+      {isMobile && (
+        <MobileTabBar
+          active={section}
+          badges={{ inbox: unread }}
+          onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)}
+          onPlaceOrder={(id) => id === 'autoInvest' && openSetup()}
+        />
+      )}
 
       {panel && <div className="side-panel-scrim" onClick={closePanel} />}
       {panel?.type === 'setup' && (
-        <SetupPanel key={panel.key} productId={panel.productId} onClose={closePanel} onGoToAutoInvest={() => setTab('autoInvest')} />
+        <SetupPanel key={panel.key} productId={panel.productId} onClose={closePanel} onGoToAutoInvest={() => goTo('portfolio', 'autoInvest')} />
       )}
       {panel?.type === 'edit' && (
-        <SetupPanel key={panel.key} mode="edit" plan={panel.plan} onClose={closePanel} onGoToAutoInvest={() => setTab('autoInvest')} />
+        <SetupPanel key={panel.key} mode="edit" plan={panel.plan} onClose={closePanel} onGoToAutoInvest={() => goTo('portfolio', 'autoInvest')} />
       )}
       {panel?.type === 'pause' && <PausePanel key={panel.key} plan={panel.plan} onClose={closePanel} onDone={showSuccess} />}
+      {panel?.type === 'sell' && <SellPanel key={panel.key} productId={panel.productId} onClose={closePanel} onDone={showSuccess} />}
 
       {modal?.type === 'cancel' && <CancelPlanModal plan={modal.plan} onClose={() => setModal(null)} onDone={showSuccess} />}
       {modal?.type === 'resume' && <ResumePlanModal plan={modal.plan} onClose={() => setModal(null)} onDone={showSuccess} />}
@@ -87,8 +130,10 @@ export default function App() {
           setPanel(null);
           setModal(null);
           setTab('autoInvest');
+          setSection('portfolio');
         }}
       />
+      <PushNotifications onOpen={(target) => goTo('inbox', target)} />
     </div>
   );
 }

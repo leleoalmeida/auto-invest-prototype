@@ -11,8 +11,6 @@ export const account = {
   // Shown under the amount input in the setup flow.
   availableBalance: 593.19,
   totalPL: -6.81,
-  outstandingOrders: 3,
-  latestTransactions: 8,
 };
 
 /* The "Most held ETFs in Auto Invest" list (MVP: ETFs only, 10 items). */

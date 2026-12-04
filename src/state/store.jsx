@@ -6,11 +6,14 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { account, allProducts, initialPlans } from '../data/mockData.js';
 import { setMonthsAhead, today, toISO } from '../lib/format.js';
+import { noFundsCancelDate, useActivity } from '../lib/activity.js';
 
 const STORAGE_KEY = 'auto-invest-prototype:v1';
 
 const initialState = {
   plans: initialPlans,
+  sells: [], // placed in the sell flow: { id, productId, qty, type: 'fractional' | 'round', placedOn }
+  readMessages: [], // ids of Inbox messages that were opened
   hideIntro: false, // "Don't show this again" on the setup intro
   // Demo panel switches (bottom left). Each one turns on a state from the designs.
   demo: {
@@ -19,6 +22,7 @@ const initialState = {
     creationError: false, // Submitting a plan fails: "Something went wrong"
     maintenance: false, // Setup is closed: "Maintenance in progress"
     planLimit: false, // "Active plan limit reached"
+    noFundsFrom: null, // "No funds for orders": ISO date from which Auto Invest orders fail
     monthsAhead: 0, // Fast-forward the clock so plans execute
   },
 };
@@ -47,6 +51,21 @@ function reducer(state, action) {
     case 'cancelPlan':
       // cancelledOn stops the plan buying more in the Portfolio tab, even after fast-forwarding.
       return reducer(state, { type: 'updatePlan', id: action.id, changes: { status: 'inactive', cancelledOn: toISO(today()) } });
+    case 'autoCancelPlan':
+      // 3 orders in a row failed for lack of funds
+      return reducer(state, { type: 'updatePlan', id: action.id, changes: { status: 'inactive', cancelledOn: action.on, cancelReason: 'noFunds' } });
+    case 'skipExecution':
+      // "Delete" an outstanding Auto Invest order: the plan skips that date
+      return {
+        ...state,
+        plans: state.plans.map((p) => (p.id === action.id ? { ...p, skipped: [...(p.skipped ?? []), action.date] } : p)),
+      };
+    case 'placeSell':
+      return { ...state, sells: [...state.sells, action.sell] };
+    case 'deleteSell':
+      return { ...state, sells: state.sells.filter((s) => s.id !== action.id) };
+    case 'markRead':
+      return state.readMessages.includes(action.id) ? state : { ...state, readMessages: [...state.readMessages, action.id] };
     case 'setDemo':
       return { ...state, demo: { ...state.demo, ...action.changes } };
     case 'setHideIntro':
@@ -75,6 +94,13 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+  // "We cancel a plan after 3 orders in a row don't go through"
+  useEffect(() => {
+    for (const plan of state.plans) {
+      const on = noFundsCancelDate(plan, state.demo.noFundsFrom);
+      if (on) dispatch({ type: 'autoCancelPlan', id: plan.id, on });
+    }
+  }, [state.plans, state.demo]);
   return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
 }
 
@@ -82,11 +108,13 @@ export function useStore() {
   return useContext(StoreContext);
 }
 
-/** Account numbers, adjusted by the "Low balance" demo switch. */
+/** Account numbers, adjusted by the "Low balance" demo switch. Order counts come from lib/activity.js. */
 export function useAccount() {
   const { state } = useStore();
-  if (state.demo.lowBalance) return account;
-  return { ...account, availableToTrade: account.availableBalance };
+  const { outstanding, transactions } = useActivity();
+  const counts = { outstandingOrders: outstanding.length, latestTransactions: transactions.length };
+  if (state.demo.lowBalance) return { ...account, ...counts };
+  return { ...account, ...counts, availableToTrade: account.availableBalance };
 }
 
 /** Fee per execution, set by the "Fees" demo switch. */

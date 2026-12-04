@@ -15,6 +15,8 @@ import mNavFavourites from '../../assets/icons/m-nav-favourites.svg';
 import mNavPlus from '../../assets/icons/m-nav-plus.svg';
 import mNavPortfolio from '../../assets/icons/m-nav-portfolio.svg';
 import mNavInbox from '../../assets/icons/m-nav-inbox.svg';
+import mNavInboxOn from '../../assets/icons/m-nav-inbox-on.svg';
+import mNavPortfolioOff from '../../assets/icons/m-nav-portfolio-off.svg';
 import './mobileShell.css';
 
 /** Blue bar with account value. `onBack` shows the back chevron (always shown in the designs). */
@@ -46,12 +48,12 @@ const tabs = [
   { id: 'market', label: 'Market', icon: mNavMarket },
   { id: 'favourites', label: 'Favourites', icon: mNavFavourites },
   { id: 'plus' },
-  { id: 'portfolio', label: 'Portfolio', icon: mNavPortfolio },
-  { id: 'inbox', label: 'Inbox', icon: mNavInbox },
+  { id: 'portfolio', label: 'Portfolio', icon: mNavPortfolioOff, activeIcon: mNavPortfolio },
+  { id: 'inbox', label: 'Inbox', icon: mNavInbox, activeIcon: mNavInboxOn },
 ];
 
-/** Bottom tab bar. The "+" opens the Place order sheet. */
-export function MobileTabBar({ onPlaceOrder }) {
+/** Bottom tab bar. The "+" opens the Place order sheet; Portfolio and Inbox navigate. */
+export function MobileTabBar({ onPlaceOrder, active = 'portfolio', onNavigate, badges = {} }) {
   const [sheet, setSheet] = useState(false);
   return (
     <>
@@ -62,10 +64,11 @@ export function MobileTabBar({ onPlaceOrder }) {
               <img src={mNavPlus} alt="" width="24" height="24" />
             </button>
           ) : (
-            <span key={t.id} className={`m-tabbar__item ${t.id === 'portfolio' ? 'is-active' : ''}`}>
-              <img src={t.icon} alt="" width="20" height="20" />
+            <button type="button" key={t.id} className={`m-tabbar__item ${t.id === active ? 'is-active' : ''}`} onClick={() => onNavigate?.(t.id)}>
+              <img src={t.id === active && t.activeIcon ? t.activeIcon : t.icon} alt="" width="20" height="20" />
               {t.label}
-            </span>
+              {badges[t.id] > 0 && <span className="m-tabbar__badge">{badges[t.id]}</span>}
+            </button>
           ),
         )}
       </nav>

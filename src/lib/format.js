@@ -30,6 +30,9 @@ export const dateShort = (iso) => {
   return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
 };
 
+/** 05/12/2026 09:00:00 (Orders and Transactions tables) */
+export const dateTime = (iso, time = '09:00:00') => `${dateShort(iso).replace(/-/g, '/')} ${time}`;
+
 /** October 5, 2026 (setup flow) */
 export const dateLong = (iso) =>
   fromISO(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -86,10 +89,11 @@ export function isPausedOn(plan, iso) {
   return plan.status === 'paused' && plan.pauseFrom <= iso && iso <= plan.pauseUntil;
 }
 
-/** Next date this plan will actually run, or null. */
-export function nextExecution(plan) {
+/** Next date this plan will actually run (paused and deleted dates left out), or null. */
+export function nextExecution(plan, { afterToday = false } = {}) {
   if (plan.status === 'inactive') return null;
   const start = today();
+  if (afterToday) start.setDate(start.getDate() + 1);
   const end = new Date(start.getFullYear() + 5, start.getMonth(), start.getDate());
-  return executionsBetween(plan, start, end).find((iso) => !isPausedOn(plan, iso)) ?? null;
+  return executionsBetween(plan, start, end).find((iso) => !isPausedOn(plan, iso) && !plan.skipped?.includes(iso)) ?? null;
 }

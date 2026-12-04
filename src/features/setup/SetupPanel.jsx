@@ -43,7 +43,7 @@ import checkAnimation from '../../assets/check-animation.mp4';
 import './setup.css';
 
 /* Shared header: optional Back link, title, close button. */
-function PanelHeader({ title, onBack, onClose }) {
+export function PanelHeader({ title, onBack, onClose }) {
   return (
     <div className="panel-header">
       {onBack && (

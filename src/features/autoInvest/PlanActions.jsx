@@ -83,7 +83,7 @@ export function PausePanel({ plan, onClose, onDone }) {
   );
 }
 
-function ConfirmModal({ title, text, cancelLabel, confirmLabel, onCancel, onConfirm }) {
+export function ConfirmModal({ title, text, cancelLabel, confirmLabel, onCancel, onConfirm }) {
   return (
     <Modal onClose={onCancel}>
       <h3 className="h3">{title}</h3>

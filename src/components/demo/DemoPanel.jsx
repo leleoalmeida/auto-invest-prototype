@@ -16,14 +16,19 @@ const switches = [
   { key: 'creationError', label: 'Creation error', hint: 'Setting up or saving a plan fails' },
   { key: 'maintenance', label: 'Maintenance', hint: 'Setup is closed for maintenance' },
   { key: 'planLimit', label: 'Plan limit reached', hint: 'User already has 100 active plans' },
+  { key: 'noFunds', label: 'No funds for orders', hint: 'From today, Auto Invest orders fail. 3 in a row cancel the plan' },
 ];
+
+/* Most switches are booleans. "No funds" stores the date it was turned on, so only later orders fail. */
+const isOn = (demo, key) => (key === 'noFunds' ? Boolean(demo.noFundsFrom) : demo[key]);
+const changeFor = (key, on) => (key === 'noFunds' ? { noFundsFrom: on ? toISO(today()) : null } : { [key]: on });
 
 export default function DemoPanel({ onReset }) {
   const { state, dispatch } = useStore();
   const [open, setOpen] = useState(false);
   const { demo } = state;
   const set = (changes) => dispatch({ type: 'setDemo', changes });
-  const activeCount = switches.filter((s) => demo[s.key] !== (s.key === 'lowBalance')).length + (demo.monthsAhead ? 1 : 0);
+  const activeCount = switches.filter((s) => isOn(demo, s.key) !== (s.key === 'lowBalance')).length + (demo.monthsAhead ? 1 : 0);
 
   return (
     <div className="demo">
@@ -43,15 +48,15 @@ export default function DemoPanel({ onReset }) {
                 type="checkbox"
                 role="switch"
                 className="demo__switch"
-                checked={demo[s.key]}
-                onChange={(e) => set({ [s.key]: e.target.checked })}
+                checked={isOn(demo, s.key)}
+                onChange={(e) => set(changeFor(s.key, e.target.checked))}
               />
             </label>
           ))}
           <div className="demo__row demo__row--clock">
             <span className="demo__text">
               <span className="body-medium">Today is {dateLong(toISO(today()))}</span>
-              <span className="demo__hint">Move time forward so plans execute and fill the Portfolio tab</span>
+              <span className="demo__hint">Move time forward so plans execute: Portfolio, Orders, Transactions and Inbox fill up</span>
             </span>
             <div className="demo__stepper">
               <button type="button" disabled={!demo.monthsAhead} onClick={() => set({ monthsAhead: demo.monthsAhead - 1 })} aria-label="One month back">

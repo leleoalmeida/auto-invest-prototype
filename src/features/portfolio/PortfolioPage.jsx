@@ -1,12 +1,11 @@
 /*
  * Portfolio → Portfolio tab (Figma: Refined Designs → Portfolio, frame 2745:225327).
  * Regular holdings are static mock rows. The "Trackers (ETFs) via Auto Invest"
- * table is computed from the plans in the store (see lib/positions.js), so it
+ * table is computed from the plans in the store (see lib/activity.js), so it
  * changes when you create, pause or cancel a plan.
  */
 import { useState } from 'react';
-import { autoInvestPositions } from '../../lib/positions.js';
-import { feeFor, useStore } from '../../state/store.jsx';
+import { useActivity } from '../../lib/activity.js';
 import { IconButton, TypeBadge } from '../../components/ui/ui.jsx';
 import { Pagination } from '../autoInvest/AutoInvestPage.jsx';
 import downloadButton from '../../assets/icons/download-button.svg';
@@ -52,22 +51,22 @@ function Th({ children, info, align = 'right', className = '' }) {
   );
 }
 
-function TinyTrade({ type }) {
+function TinyTrade({ type, onClick }) {
   return (
-    <button type="button" className={`tiny-trade tiny-trade--${type}`} aria-label={type === 'buy' ? 'Buy' : 'Sell'}>
+    <button type="button" className={`tiny-trade tiny-trade--${type}`} aria-label={type === 'buy' ? 'Buy' : 'Sell'} onClick={onClick}>
       {type === 'buy' ? 'B' : 'S'}
     </button>
   );
 }
 
-function ProductCell({ name, buy = true }) {
+function ProductCell({ name, buy = true, onSell }) {
   return (
     <td className="col-product">
       <span className="pf-product">
         <span className="pf-product__left">
           <span className="pf-product__trade">
             {buy && <TinyTrade type="buy" />}
-            <TinyTrade type="sell" />
+            <TinyTrade type="sell" onClick={onSell} />
           </span>
           <img src={more} alt="" width="20" height="20" />
           <span className="pf-product__name" title={name}>
@@ -164,7 +163,7 @@ function HoldingsTable({ title, rows }) {
   );
 }
 
-function AutoInvestTable({ positions, onViewPlans }) {
+function AutoInvestTable({ positions, onViewPlans, onSell }) {
   return (
     <section className="pf-section">
       <div className="pf-section__head">
@@ -190,7 +189,7 @@ function AutoInvestTable({ positions, onViewPlans }) {
             )}
             {positions.map((row) => (
               <tr key={row.product.id}>
-                <ProductCell name={row.product.name} buy={false} />
+                <ProductCell name={row.product.name} buy={false} onSell={() => onSell(row.product.id)} />
                 <td>{row.product.isin}</td>
                 <PositionCells row={row} />
               </tr>
@@ -203,10 +202,9 @@ function AutoInvestTable({ positions, onViewPlans }) {
   );
 }
 
-export default function PortfolioPage({ onViewPlans }) {
-  const { state } = useStore();
+export default function PortfolioPage({ onViewPlans, onSell }) {
   const [filter, setFilter] = useState('all');
-  const positions = autoInvestPositions(state.plans, { fee: feeFor(state.demo) });
+  const { positions } = useActivity();
   const show = (key) => filter === 'all' || filter === key;
 
   return (
@@ -230,7 +228,7 @@ export default function PortfolioPage({ onViewPlans }) {
 
         {show('shares') && <HoldingsTable title="Shares" rows={shares} />}
         {show('trackers') && <HoldingsTable title="Trackers (ETFs)" rows={trackers} />}
-        {(show('autoInvest') || filter === 'trackers') && <AutoInvestTable positions={positions} onViewPlans={onViewPlans} />}
+        {(show('autoInvest') || filter === 'trackers') && <AutoInvestTable positions={positions} onViewPlans={onViewPlans} onSell={onSell} />}
       </div>
     </div>
   );
