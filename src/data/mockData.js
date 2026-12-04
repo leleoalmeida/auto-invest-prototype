@@ -75,3 +75,11 @@ export const initialPlans = [
   { id: '100235', productId: 'aapl', amount: 50, frequency: 'Monthly', executionDay: 10, firstExecution: '2026-11-10', lastExecution: '2027-12-10', status: 'active' },
   { id: '100219', productId: 'tdiv', amount: 25, frequency: 'Monthly', executionDay: 25, firstExecution: '2026-03-25', lastExecution: '2026-09-25', status: 'inactive' },
 ];
+
+/*
+ * Auto Invest banner on the Markets page. Closing it hides it with no
+ * confirmation; it comes back `reappearAfterDays` later, up to
+ * `reappearTimes` times (the "N" from the design notes). After that it stays
+ * closed. Change these two numbers to try other rules.
+ */
+export const marketsBanner = { reappearAfterDays: 7, reappearTimes: 2 };

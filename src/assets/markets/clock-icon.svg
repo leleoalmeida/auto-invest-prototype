@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="clock">
+<path id="Shape" d="M17 15L17 9H15L15 15H13V17H15L15 19H17V17H21V15H17Z" fill="#009FDF"/>
+<path id="Shape_2" d="M30 16C30 23.732 23.732 30 16 30C8.26801 30 2 23.732 2 16C2 8.26801 8.26801 2 16 2C23.732 2 30 8.26801 30 16ZM15 27.9589V26H17V27.9589C22.8298 27.478 27.478 22.8298 27.9589 17H26V15H27.9589C27.478 9.1702 22.8298 4.52202 17 4.04107V6H15V4.04107C9.1702 4.52202 4.52202 9.1702 4.04107 15H6V17H4.04107C4.52202 22.8298 9.1702 27.478 15 27.9589Z" fill-rule="evenodd" clip-rule="evenodd" fill="#0F171A"/>
+</g>
+</svg>

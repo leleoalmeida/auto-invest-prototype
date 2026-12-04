@@ -52,6 +52,15 @@ and upload the `dist/` folder.
     orders). The bin deletes an outstanding order (the plan skips that date); it is disabled once the cut-off has
     passed (the day before). `⋯` has *Edit plan* and *Sell*; the list icon opens *Order information*.
   - *Transactions*: executed buys and sells, with a period filter and *Transaction details*.
+- **Markets page** (*Market* in the side nav, or the bottom tab bar on mobile): indices with a chart, latest and top
+  news, Winners & Losers, Top 10 lists, Currency, Futures and Commodities. The content is static, copied from the
+  design; you can pick an index and a chart period. *Most Held ETFs* in Top 10 lists opens the ETF top list, whose
+  back link returns to Markets. News and Agenda tabs are placeholders. There is no mobile design, so on mobile the
+  page stacks in one column.
+- **Auto Invest banner** on the Markets page (top of the sidebar; on top of the page on narrow screens and mobile):
+  *Set up Auto Invest* opens setup. **X** closes it right away, with no confirmation. It comes back after 1 week, at
+  most 2 times, so it shows 3 times in all, then stays closed. Change the rule in `marketsBanner` in `mockData.js`.
+  Move the clock forward in the Demo panel to see it come back; *Reset demo* brings it back at once.
 - **Push notifications**: phone-style banners (top right) for new Inbox messages and, when you move the clock forward,
   executed orders. Click one to open the Inbox.
 - **Demo panel** (the *Demo* button, bottom left) switches on the states from the designs:
@@ -94,6 +103,7 @@ src/
   features/portfolio/       ← the Portfolio tab (regular holdings + "Shares / Trackers via Auto Invest" tables)
   features/topLists/        ← "Most held shares / ETFs in Auto Invest": empty-state cards, full page, mobile rows
   features/sell/            ← the sell side panel (Place order → Check order) and the shared product header
+  features/markets/         ← Markets page (marketsData.js holds its static content) and the Auto Invest banner
   features/inbox/           ← Inbox: Messages, Orders, Transactions, detail panels, push notification banners
   features/*/…Mobile.jsx    ← mobile versions of the Auto Invest and Portfolio tabs
   lib/useIsMobile.js        ← the 768px breakpoint that switches desktop ↔ mobile
@@ -112,6 +122,8 @@ App.jsx                     ← which tab, panel and modal is open
 | Change the static Shares / ETF holdings | `shares` and `trackers` in `src/features/portfolio/PortfolioPage.jsx` |
 | Change how Auto Invest P/L is faked | `buyPrice` and the positions part of `src/lib/activity.js` |
 | Change when Inbox messages appear, or their copy | `messages` in `src/lib/activity.js`, `MessageBody` in `src/features/inbox/InboxPage.jsx` |
+| Change the Markets banner rule (1 week, 2 times) | `marketsBanner` in `src/data/mockData.js` |
+| Change Markets page content | `src/features/markets/marketsData.js` |
 | Change push notification copy | `src/features/inbox/PushNotifications.jsx` |
 | Change sell flow copy or options | `src/features/sell/SellPanel.jsx` |
 | Add a demo switch | add a key to `demo` in `src/state/store.jsx`, list it in `src/components/demo/DemoPanel.jsx`, read `state.demo.yourKey` where it matters |
@@ -136,5 +148,5 @@ Figma: *Investment Plans – PXC-21 → Refined Designs* (sections "Setting up a
 "Manage your plan", "Top lists", "Sell Flow - Portfolio", "Orders - Outstanding", "Orders - History",
 "Transactions", "Push notifications + Inbox messages + Email").
 
-Not built: the "Only ETFs – MVP launch" restriction (ignored on purpose), the Markets page and its banner, the e-mails from the notifications section, the Notifications settings page, and selling regular (non Auto
+Not built: the "Only ETFs – MVP launch" restriction (ignored on purpose), the e-mails from the notifications section, the Notifications settings page, and selling regular (non Auto
 Invest) holdings.

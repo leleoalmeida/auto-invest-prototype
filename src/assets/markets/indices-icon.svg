@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="chart">
+<path id="Union" d="M28 28H4V26H28V28ZM6 24H4V21H6V24ZM11.5 24H9.5V17H11.5V24ZM17 24H15V19H17V24ZM22.5 24H20.5V15H22.5V24ZM28 24H26V10H28V24Z" fill="#0F171A"/>
+<g id="Vector">
+<path d="M23 4H27V8L23 4Z" fill-rule="evenodd" clip-rule="evenodd" fill="#009FDF"/>
+<path d="M15.0868 16.5835L26.6226 5.65211L25.2469 4.20038L14.9776 13.9316L10.94 10.6919L5.28948 16.4584L6.718 17.8582L11.1009 13.3852L15.0868 16.5835Z" fill="#009FDF"/>
+</g>
+</g>
+</svg>

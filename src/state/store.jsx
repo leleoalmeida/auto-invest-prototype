@@ -15,6 +15,7 @@ const initialState = {
   sells: [], // placed in the sell flow: { id, productId, qty, type: 'fractional' | 'round', placedOn }
   readMessages: [], // ids of Inbox messages that were opened
   hideIntro: false, // "Don't show this again" on the setup intro
+  bannerDismissals: [], // ISO dates the Auto Invest banner on Markets was closed (see features/markets/MarketsBanner.jsx)
   // Demo panel switches (bottom left). Each one turns on a state from the designs.
   demo: {
     fees: false, // "Setup when fees are existing": € 1,00 fee + "Includes fees and costs"
@@ -68,6 +69,8 @@ function reducer(state, action) {
       return state.readMessages.includes(action.id) ? state : { ...state, readMessages: [...state.readMessages, action.id] };
     case 'setDemo':
       return { ...state, demo: { ...state.demo, ...action.changes } };
+    case 'dismissBanner':
+      return { ...state, bannerDismissals: [...state.bannerDismissals, action.on] };
     case 'setHideIntro':
       return { ...state, hideIntro: action.value };
     case 'reset':
