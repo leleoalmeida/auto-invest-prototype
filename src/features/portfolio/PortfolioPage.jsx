@@ -33,6 +33,12 @@ export const trackers = [
   { name: 'VanEck AEX UCITS ETF', symbol: 'TAEX', isin: 'NL0009272749', exchange: 'EAM', qty: 1, price: 87.4, bep: 89.15, dayPL: 0.08, dayPLPct: 0.09, unrealised: -1.75, unrealisedPct: -1.96, totalPL: -2.75 },
 ];
 
+/* Empty text for the "via Auto Invest" tables, by product type. */
+export const emptyText = {
+  share: 'No shares via Auto Invest yet. They appear here after a share plan has invested.',
+  etf: 'No ETFs via Auto Invest yet. They appear here after an ETF plan has invested.',
+};
+
 const filters = [
   { value: 'all', label: 'All' },
   { value: 'shares', label: 'Shares' },
@@ -163,11 +169,11 @@ function HoldingsTable({ title, rows }) {
   );
 }
 
-function AutoInvestTable({ positions, onViewPlans, onSell }) {
+function AutoInvestTable({ title, empty, positions, onViewPlans, onSell }) {
   return (
     <section className="pf-section">
       <div className="pf-section__head">
-        <h3 className="h4">Trackers (ETFs) via Auto Invest</h3>
+        <h3 className="h4">{title}</h3>
         <button type="button" className="pf-link" onClick={onViewPlans}>
           View all plans
         </button>
@@ -183,7 +189,7 @@ function AutoInvestTable({ positions, onViewPlans, onSell }) {
             {positions.length === 0 && (
               <tr>
                 <td colSpan={13} className="pf-empty">
-                  No Auto Invest positions yet. They appear here after your first plan has invested.
+                  {empty}
                 </td>
               </tr>
             )}
@@ -205,6 +211,8 @@ function AutoInvestTable({ positions, onViewPlans, onSell }) {
 export default function PortfolioPage({ onViewPlans, onSell }) {
   const [filter, setFilter] = useState('all');
   const { positions } = useActivity();
+  const sharePositions = positions.filter((p) => p.product.type === 'share');
+  const etfPositions = positions.filter((p) => p.product.type !== 'share');
   const show = (key) => filter === 'all' || filter === key;
 
   return (
@@ -227,8 +235,13 @@ export default function PortfolioPage({ onViewPlans, onSell }) {
         </header>
 
         {show('shares') && <HoldingsTable title="Shares" rows={shares} />}
+        {(show('shares') || filter === 'autoInvest') && (
+          <AutoInvestTable title="Shares via Auto Invest" empty={emptyText.share} positions={sharePositions} onViewPlans={onViewPlans} onSell={onSell} />
+        )}
         {show('trackers') && <HoldingsTable title="Trackers (ETFs)" rows={trackers} />}
-        {(show('autoInvest') || filter === 'trackers') && <AutoInvestTable positions={positions} onViewPlans={onViewPlans} onSell={onSell} />}
+        {(show('trackers') || filter === 'autoInvest') && (
+          <AutoInvestTable title="Trackers (ETFs) via Auto Invest" empty={emptyText.etf} positions={etfPositions} onViewPlans={onViewPlans} onSell={onSell} />
+        )}
       </div>
     </div>
   );

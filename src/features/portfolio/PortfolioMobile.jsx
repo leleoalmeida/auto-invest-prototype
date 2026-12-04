@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { useActivity } from '../../lib/activity.js';
 import { IconButton } from '../../components/ui/ui.jsx';
-import { shares, trackers } from './PortfolioPage.jsx';
+import { emptyText, shares, trackers } from './PortfolioPage.jsx';
 import downloadButton from '../../assets/icons/download-button.svg';
 import arrowSmall from '../../assets/icons/arrow-small.svg';
 import question from '../../assets/icons/question-blue.svg';
@@ -72,11 +72,59 @@ function Section({ title, head, children }) {
   );
 }
 
+function AutoInvestSection({ title, empty, positions, onViewPlans, onSell, rowProps }) {
+  return (
+    <Section
+      head={
+        <div className="m-pf-ai-head">
+          <div className="m-pf-ai-head__row">
+            <h2 className="body-medium">{title}</h2>
+            <button type="button" className="pf-link" onClick={onViewPlans}>
+              View all plans
+            </button>
+          </div>
+          <span className="m-pf-ai-head__held">
+            Held at flatexDEGIRO Bank SE
+            <img src={question} alt="" title="Auto Invest positions are held separately from your other holdings" width="20" height="20" />
+          </span>
+        </div>
+      }
+    >
+      {positions.length === 0 && <p className="body-small subdued m-pf-empty">{empty}</p>}
+      {positions.map((p) => (
+        <Row
+          key={p.product.id}
+          id={`ai-${p.product.id}`}
+          name={p.product.name}
+          sub={`€ ${n2.format(p.price)} × ${qtyFmt.format(p.qty)}`}
+          value={p.value}
+          dayPL={p.dayPL}
+          dayPLPct={p.dayPLPct}
+          onSell={() => onSell(p.product.id)}
+          {...rowProps}
+        />
+      ))}
+    </Section>
+  );
+}
+
+function HoldingsSection({ title, rows, rowProps }) {
+  return (
+    <Section title={title}>
+      {rows.map((r) => (
+        <Row key={r.isin} id={r.isin} name={r.name} sub={`${r.exchange} | € ${n2.format(r.price)} × ${r.qty}`} value={r.qty * r.price} dayPL={r.dayPL} dayPLPct={r.dayPLPct} {...rowProps} />
+      ))}
+    </Section>
+  );
+}
+
 export default function PortfolioMobile({ onViewPlans, onSell }) {
   const [filter, setFilter] = useState('open');
   const [openId, setOpenId] = useState(null);
   const { positions } = useActivity();
   const rowProps = { openId, setOpenId };
+  const aiProps = { onViewPlans, onSell, rowProps };
+  const open = filter === 'open';
 
   return (
     <div className="m-pf">
@@ -93,52 +141,10 @@ export default function PortfolioMobile({ onViewPlans, onSell }) {
         <IconButton src={downloadButton} label="Export portfolio" />
       </div>
 
-      {filter === 'open' && (
-        <>
-          <Section title="Shares">
-            {shares.map((r) => (
-              <Row key={r.isin} id={r.isin} name={r.name} sub={`${r.exchange} | € ${n2.format(r.price)} × ${r.qty}`} value={r.qty * r.price} dayPL={r.dayPL} dayPLPct={r.dayPLPct} {...rowProps} />
-            ))}
-          </Section>
-          <Section title="Trackers (ETFs)">
-            {trackers.map((r) => (
-              <Row key={r.isin} id={r.isin} name={r.name} sub={`${r.exchange} | € ${n2.format(r.price)} × ${r.qty}`} value={r.qty * r.price} dayPL={r.dayPL} dayPLPct={r.dayPLPct} {...rowProps} />
-            ))}
-          </Section>
-        </>
-      )}
-
-      <Section
-        head={
-          <div className="m-pf-ai-head">
-            <div className="m-pf-ai-head__row">
-              <h2 className="body-medium">Trackers (ETFs) via Auto Invest</h2>
-              <button type="button" className="pf-link" onClick={onViewPlans}>
-                View all plans
-              </button>
-            </div>
-            <span className="m-pf-ai-head__held">
-              Held at flatexDEGIRO Bank SE
-              <img src={question} alt="" title="Auto Invest positions are held separately from your other holdings" width="20" height="20" />
-            </span>
-          </div>
-        }
-      >
-        {positions.length === 0 && <p className="body-small subdued m-pf-empty">No Auto Invest positions yet. They appear here after your first plan has invested.</p>}
-        {positions.map((p) => (
-          <Row
-            key={p.product.id}
-            id={`ai-${p.product.id}`}
-            name={p.product.name}
-            sub={`€ ${n2.format(p.price)} × ${qtyFmt.format(p.qty)}`}
-            value={p.value}
-            dayPL={p.dayPL}
-            dayPLPct={p.dayPLPct}
-            onSell={() => onSell(p.product.id)}
-            {...rowProps}
-          />
-        ))}
-      </Section>
+      {open && <HoldingsSection title="Shares" rows={shares} rowProps={rowProps} />}
+      <AutoInvestSection title="Shares via Auto Invest" empty={emptyText.share} positions={positions.filter((p) => p.product.type === 'share')} {...aiProps} />
+      {open && <HoldingsSection title="Trackers (ETFs)" rows={trackers} rowProps={rowProps} />}
+      <AutoInvestSection title="Trackers (ETFs) via Auto Invest" empty={emptyText.etf} positions={positions.filter((p) => p.product.type !== 'share')} {...aiProps} />
     </div>
   );
 }

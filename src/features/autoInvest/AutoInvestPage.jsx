@@ -1,10 +1,9 @@
 /*
  * Portfolio → Auto Invest tab (Figma: "Manage your plan", Desktop - Savings Plans).
  * Shows a summary, active and inactive plans, or an empty state with the
- * "Most held ETFs in Auto Invest" table (ETF-only MVP).
+ * "Most held shares / ETFs in Auto Invest" top lists (features/topLists).
  */
 import { useState } from 'react';
-import { etfs } from '../../data/mockData.js';
 import {
   dateShort,
   executionsBetween,
@@ -12,13 +11,13 @@ import {
   money,
   nextExecution,
   ordinal,
-  signed,
   today,
   toISO,
 } from '../../lib/format.js';
 import { productById, useStore } from '../../state/store.jsx';
-import { Button, IconButton, MenuButton, TypeBadge } from '../../components/ui/ui.jsx';
+import { Button, IconButton, MenuButton } from '../../components/ui/ui.jsx';
 import { TopListDisclaimer } from '../setup/SetupPanel.jsx';
+import { TopListCard } from '../topLists/TopLists.jsx';
 import visualDiversity from '../../assets/icons/visual-diversity.svg';
 import visualCoin from '../../assets/icons/visual-coin.svg';
 import question from '../../assets/icons/question.svg';
@@ -32,8 +31,6 @@ import menuPen from '../../assets/icons/menu-pen.svg';
 import menuPause from '../../assets/icons/menu-pause.svg';
 import menuRefresh from '../../assets/icons/menu-refresh.svg';
 import menuBin from '../../assets/icons/menu-bin.svg';
-import autoInvestTiny from '../../assets/icons/auto-invest-tiny.svg';
-import graphVisual from '../../assets/icons/graph-visual.svg';
 import './autoInvest.css';
 
 const filters = [
@@ -258,63 +255,8 @@ export function EmptyPlans({ onSetup, inactiveOnly }) {
   );
 }
 
-function Sparkline() {
-  return <img src={graphVisual} alt="" width="56" height="23" className="sparkline" />;
-}
-
-function TopEtfsTable({ onAutoInvest }) {
-  return (
-    <section className="top-list-card">
-      <div className="top-list-card__head">
-        <img src={visualDiversity} alt="" width="32" height="32" />
-        <p className="text-14">Most held ETFs in Auto Invest</p>
-      </div>
-      <p className="body-regular">See the 10 most-held ETFs among DEGIRO clients using Auto Invest.</p>
-      <table className="ai-table top-list">
-        <thead>
-          <tr>
-            <th className="col-rank">#</th>
-            <th className="col-name">Product</th>
-            <th>Isin</th>
-            <th>Latest</th>
-            <th>Graph</th>
-            <th className="align-right">+/-</th>
-            <th className="align-right">+/- %</th>
-            <th aria-label="Actions" />
-          </tr>
-        </thead>
-        <tbody>
-          {etfs.map((p, i) => (
-            <tr key={p.id}>
-              <td className="col-rank">{i + 1}</td>
-              <td className="col-name">
-                <span className="product-cell">
-                  <span className="product-cell__name">{p.name}</span>
-                  <TypeBadge size={20} />
-                </span>
-              </td>
-              <td>{p.isin}</td>
-              <td>{money(p.price)}</td>
-              <td>
-                <Sparkline />
-              </td>
-              <td className={`align-right ${p.change < 0 ? 'neg' : 'pos'}`}>{signed(p.change)}</td>
-              <td className={`align-right ${p.change < 0 ? 'neg' : 'pos'}`}>{signed(p.changePct)}</td>
-              <td className="col-actions">
-                <Button variant="tiny" icon={autoInvestTiny} onClick={() => onAutoInvest(p.id)}>
-                  Auto Invest
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
 /* Page -------------------------------------------------------------------- */
-export default function AutoInvestPage({ onSetup, onAction }) {
+export default function AutoInvestPage({ onSetup, onAction, onTopList }) {
   const { state } = useStore();
   const [filter, setFilter] = useState('all');
 
@@ -355,7 +297,8 @@ export default function AutoInvestPage({ onSetup, onAction }) {
         {nothingToShow ? (
           <>
             <EmptyPlans onSetup={() => onSetup()} inactiveOnly={filter === 'inactive'} />
-            <TopEtfsTable onAutoInvest={(id) => onSetup(id)} />
+            <TopListCard kind="shares" onAutoInvest={(id) => onSetup(id)} onViewAll={() => onTopList('shares')} />
+            <TopListCard kind="etfs" onAutoInvest={(id) => onSetup(id)} onViewAll={() => onTopList('etfs')} />
             <TopListDisclaimer />
           </>
         ) : (

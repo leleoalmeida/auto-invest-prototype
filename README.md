@@ -1,7 +1,8 @@
 # Auto Invest prototype
 
 A clickable, stateful prototype of DEGIRO **Auto Invest** (recurring investment plans), built from the
-"Refined Designs" page of the Figma file *Investment Plans – PXC-21*. Scope is the **ETF-only MVP**, desktop web.
+"Refined Designs" page of the Figma file *Investment Plans – PXC-21*. Scope is **shares and ETFs** (the
+"Only ETFs – MVP launch" restriction is deliberately ignored), desktop and mobile web.
 
 It is a prototype, not production code: there is no backend; all data is fake and lives in the browser.
 
@@ -27,13 +28,15 @@ and upload the `dist/` folder.
 ## What you can do in it
 
 - **Set up a plan**: from *Place order → Auto Invest*, from *Set up a new plan* on the Auto Invest tab, or from the
-  *Auto Invest* button on a row of the "Most held ETFs" table. Steps: intro → choose ETF (list or search) → amount and
-  frequency → summary (execution day, first and last execution) → animation → confirmation.
+  *Auto Invest* button on a row of a "Most held … in Auto Invest" list. Steps: intro → choose a share or ETF (the two
+  "Most held" lists, or search by name, symbol or ISIN, results grouped into Shares and ETFs) → amount and frequency → summary (execution day, first and last execution) → animation → confirmation.
 - **Manage plans** on *Portfolio → Auto Invest*: summary cards, active and inactive plans, and per-row actions from the
   `⋯` menu: edit, pause or edit pause dates, resume, cancel.
-- **Empty state**: with no active plans the tab shows the top-10 ETF table.
-- **Portfolio tab**: regular Shares and Trackers (ETFs) tables (static mock rows) plus the *Trackers (ETFs) via Auto
-  Invest* table, computed from the plans: every past execution (skipping paused dates) buys the plan amount. Filter
+- **Empty state**: with no active plans the tab shows the "Most held shares" and "Most held ETFs in Auto Invest" cards
+  (top 5 each). *View all* opens the full top-10 page (*Market › Most held …*), which links to the other list.
+  On mobile, tap a row to reveal its Auto Invest button.
+- **Portfolio tab**: regular Shares and Trackers (ETFs) tables (static mock rows) plus the *Shares via Auto Invest*
+  and *Trackers (ETFs) via Auto Invest* tables, computed from the plans: every past execution (skipping paused dates) buys the plan amount. Filter
   with the *All* dropdown; *View all plans* jumps to the Auto Invest tab. New plans only show up here after their
   first execution date has passed.
 - **Sell an Auto Invest position**: the red **S** on a row of the *via Auto Invest* table (on mobile, tap the row
@@ -71,7 +74,7 @@ and upload the `dist/` folder.
 
 ```
 src/
-  data/mockData.js          ← all fake data: account, ETFs, starting plans, menu options
+  data/mockData.js          ← all fake data: account, top shares, ETFs, starting plans, menu options
   state/store.jsx           ← plan state + actions (create, update, pause, resume, cancel), saved to localStorage
   lib/format.js             ← € formatting and date maths (next execution, upcoming investments)
   lib/activity.js           ← derives everything that "happened" from plans + sells + demo settings: executions,
@@ -83,7 +86,8 @@ src/
   components/demo/          ← the Demo panel (switches, fast-forward clock, Reset demo)
   features/setup/           ← the "Set up Auto Invest" side panel and all its steps (also used for Edit)
   features/autoInvest/      ← the Auto Invest tab and the pause / resume / cancel actions
-  features/portfolio/       ← the Portfolio tab (regular holdings + "via Auto Invest" table)
+  features/portfolio/       ← the Portfolio tab (regular holdings + "Shares / Trackers via Auto Invest" tables)
+  features/topLists/        ← "Most held shares / ETFs in Auto Invest": empty-state cards, full page, mobile rows
   features/sell/            ← the sell side panel (Place order → Check order) and the shared product header
   features/inbox/           ← Inbox: Messages, Orders, Transactions, detail panels, push notification banners
   features/*/…Mobile.jsx    ← mobile versions of the Auto Invest and Portfolio tabs
@@ -97,6 +101,7 @@ App.jsx                     ← which tab, panel and modal is open
 | I want to… | Edit |
 | --- | --- |
 | Change products, prices, balances or the starting plans | `src/data/mockData.js` (set `initialPlans` to `[]` to start empty) |
+| Change the "Most held" lists | `topShares` and `etfs` in `src/data/mockData.js` (each product needs `type: 'share'` or `'etf'`) |
 | Change copy in the setup flow | `src/features/setup/SetupPanel.jsx` |
 | Change copy or columns on the Auto Invest tab | `src/features/autoInvest/AutoInvestPage.jsx` |
 | Change the static Shares / ETF holdings | `shares` and `trackers` in `src/features/portfolio/PortfolioPage.jsx` |
@@ -114,16 +119,17 @@ After changing `mockData.js`, click **Reset demo** so the browser picks up the n
 ## Roadmap
 
 1. ✅ Core loop (desktop): setup flow, Auto Invest tab, plan actions, empty state
-2. ✅ Portfolio integration: "Trackers (ETFs) via Auto Invest" table fed by the plans
+2. ✅ Portfolio integration: "Shares / Trackers (ETFs) via Auto Invest" tables fed by the plans
 3. ✅ Demo panel: toggles for fees, errors, maintenance mode, low balance, plan limit, fast-forward
 4. ✅ Mobile layouts
 5. ✅ Stretch: sell flow, Orders/Transactions rows, Inbox messages and push notifications
+6. ✅ Remix: Auto Invest for shares as well as ETFs (top lists, share plans, Shares via Auto Invest)
 
 ## Design source
 
 Figma: *Investment Plans – PXC-21 → Refined Designs* (sections "Setting up an Auto Invest", "Order panel component",
-"Manage your plan", "Only ETFs – MVP launch", "Sell Flow - Portfolio", "Orders - Outstanding", "Orders - History",
+"Manage your plan", "Top lists", "Sell Flow - Portfolio", "Orders - Outstanding", "Orders - History",
 "Transactions", "Push notifications + Inbox messages + Email").
 
-Not built: the e-mails from the notifications section, the Notifications settings page, and selling regular (non Auto
+Not built: the "Only ETFs – MVP launch" restriction (ignored on purpose), the Markets page and its banner, the e-mails from the notifications section, the Notifications settings page, and selling regular (non Auto
 Invest) holdings.

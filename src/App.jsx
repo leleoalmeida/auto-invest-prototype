@@ -17,6 +17,7 @@ import { useIsMobile } from './lib/useIsMobile.js';
 import SellPanel from './features/sell/SellPanel.jsx';
 import InboxPage, { useUnreadCount } from './features/inbox/InboxPage.jsx';
 import PushNotifications from './features/inbox/PushNotifications.jsx';
+import { TopListPage } from './features/topLists/TopLists.jsx';
 
 function Placeholder({ title, note }) {
   return (
@@ -31,10 +32,11 @@ export default function App() {
   const { dispatch } = useStore();
   const isMobile = useIsMobile();
   const unread = useUnreadCount();
-  // section: the side nav / bottom tab bar item ('portfolio' or 'inbox')
+  // section: 'portfolio' | 'inbox' | 'topList' (Market › Most held … in Auto Invest)
   const [section, setSection] = useState('portfolio');
   const [tab, setTab] = useState('autoInvest'); // Portfolio tabs
   const [inboxTab, setInboxTab] = useState('messages');
+  const [topListKind, setTopListKind] = useState('shares'); // 'shares' | 'etfs'
   // panel: null | { type: 'setup', productId? } | { type: 'edit', plan } | { type: 'pause', plan } | { type: 'sell', productId }
   const [panel, setPanel] = useState(null);
   // modal: null | { type: 'cancel' | 'resume', plan } | { type: 'success', title, text }
@@ -54,6 +56,11 @@ export default function App() {
     setPanel(null);
     window.scrollTo(0, 0);
   };
+  const openTopList = (kind) => {
+    setTopListKind(kind);
+    goTo('topList');
+  };
+  const navActive = section === 'topList' ? 'market' : section;
   const openSell = (productId) => setPanel({ type: 'sell', productId, key: Date.now() });
 
   const onPlanAction = (action, plan) => {
@@ -65,7 +72,7 @@ export default function App() {
   return (
     <div className="app">
       {!isMobile && (
-        <SideNav active={section} badges={{ inbox: unread }} onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)} />
+        <SideNav active={navActive} badges={{ inbox: unread }} onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)} />
       )}
       <main className="app-main">
         {isMobile ? (
@@ -81,7 +88,7 @@ export default function App() {
           <>
             <PortfolioTabs active={tab} onChange={setTab} />
             {tab === 'autoInvest' &&
-              (isMobile ? <AutoInvestMobile onSetup={openSetup} onAction={onPlanAction} /> : <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />)}
+              (isMobile ? <AutoInvestMobile onSetup={openSetup} onAction={onPlanAction} onTopList={openTopList} /> : <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} onTopList={openTopList} />)}
             {tab === 'portfolio' &&
               (isMobile ? (
                 <PortfolioMobile onViewPlans={() => setTab('autoInvest')} onSell={openSell} />
@@ -90,6 +97,17 @@ export default function App() {
               ))}
             {tab === 'lending' && <Placeholder title="Securities Lending" note="Not part of this prototype." />}
           </>
+        )}
+        {section === 'topList' && (
+          <TopListPage
+            kind={topListKind}
+            onBack={() => goTo('portfolio', 'autoInvest')}
+            onAutoInvest={openSetup}
+            onSwitch={(kind) => {
+              setTopListKind(kind);
+              window.scrollTo(0, 0);
+            }}
+          />
         )}
         {section === 'inbox' && (
           <InboxPage
@@ -103,7 +121,7 @@ export default function App() {
       </main>
       {isMobile && (
         <MobileTabBar
-          active={section}
+          active={navActive}
           badges={{ inbox: unread }}
           onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)}
           onPlaceOrder={(id) => id === 'autoInvest' && openSetup()}

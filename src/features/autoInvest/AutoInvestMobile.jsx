@@ -5,10 +5,11 @@
  * tapping a plan opens its plan information page with the "⋯" actions.
  */
 import { useState } from 'react';
-import { etfs } from '../../data/mockData.js';
+import { typeLabel } from '../../data/mockData.js';
+import { TopListMobile } from '../topLists/TopLists.jsx';
 import { dateShort, money, nextExecution, ordinal } from '../../lib/format.js';
 import { productById, useStore } from '../../state/store.jsx';
-import { Button, IconButton, MenuButton, TypeBadge } from '../../components/ui/ui.jsx';
+import { IconButton, MenuButton, TypeBadge } from '../../components/ui/ui.jsx';
 import { MobileNavBar } from '../../components/shell/MobileShell.jsx';
 import { TopListDisclaimer } from '../setup/SetupPanel.jsx';
 import { EmptyPlans, planMenuItems, summarize } from './AutoInvestPage.jsx';
@@ -21,7 +22,6 @@ import downloadButton from '../../assets/icons/download-button.svg';
 import plusButton from '../../assets/icons/m-plus-button.svg';
 import infoWarning from '../../assets/icons/m-info-warning.svg';
 import more from '../../assets/icons/more.svg';
-import autoInvestTiny from '../../assets/icons/auto-invest-tiny.svg';
 import './autoInvestMobile.css';
 
 const filters = [
@@ -95,7 +95,7 @@ function PlanList({ title, plans, onOpen }) {
         <button type="button" key={plan.id} className="m-plan" onClick={() => onOpen(plan.id)}>
           <span className="m-plan__product">
             <span className="m-plan__name">{productById(plan.productId).name}</span>
-            <span className="subdued">ETF</span>
+            <span className="subdued">{typeLabel(productById(plan.productId))}</span>
           </span>
           {/* Only paused statuses are shown on mobile (design annotation) */}
           {plan.status === 'paused' && (
@@ -158,32 +158,7 @@ function PlanDetail({ plan, onBack, onAction }) {
   );
 }
 
-function TopEtfsList({ onAutoInvest }) {
-  return (
-    <section className="m-block">
-      <div className="m-toplist__head">
-        <img src={visualDiversity} alt="" width="32" height="32" />
-        <p className="h4">Most held ETFs in Auto Invest</p>
-      </div>
-      <p className="body-small subdued">See the 10 most-held ETFs among DEGIRO clients using Auto Invest.</p>
-      {etfs.map((p, i) => (
-        <div key={p.id} className="m-toprow">
-          <span className="m-toprow__rank subdued">{i + 1}</span>
-          <span className="m-plan__product">
-            <span className="m-plan__name">{p.name}</span>
-            <span className="subdued">{p.isin}</span>
-          </span>
-          <Button variant="tiny" icon={autoInvestTiny} onClick={() => onAutoInvest(p.id)}>
-            Auto Invest
-          </Button>
-        </div>
-      ))}
-      <TopListDisclaimer />
-    </section>
-  );
-}
-
-export default function AutoInvestMobile({ onSetup, onAction }) {
+export default function AutoInvestMobile({ onSetup, onAction, onTopList }) {
   const { state } = useStore();
   const [filter, setFilter] = useState('all');
   const [openId, setOpenId] = useState(null);
@@ -220,7 +195,11 @@ export default function AutoInvestMobile({ onSetup, onAction }) {
           <div className="m-block">
             <EmptyPlans onSetup={() => onSetup()} inactiveOnly={filter === 'inactive'} />
           </div>
-          <TopEtfsList onAutoInvest={(id) => onSetup(id)} />
+          <TopListMobile kind="shares" limit={5} onAutoInvest={(id) => onSetup(id)} onViewAll={() => onTopList('shares')} />
+          <TopListMobile kind="etfs" limit={5} onAutoInvest={(id) => onSetup(id)} onViewAll={() => onTopList('etfs')} />
+          <div className="m-block">
+            <TopListDisclaimer />
+          </div>
         </>
       ) : (
         <>

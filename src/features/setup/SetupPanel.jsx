@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   amountPresets,
   etfs,
+  topShares,
   allProducts,
   executionDays,
   executionVenue,
@@ -25,6 +26,7 @@ import { Alert, Button, IconButton, SelectionDropdown, TypeBadge } from '../../c
 import closeButton from '../../assets/icons/close-button.svg';
 import chevronLeft from '../../assets/icons/chevron-left.svg';
 import chevronRight from '../../assets/icons/chevron-right.svg';
+import chevronDown from '../../assets/icons/chevron-down.svg';
 import checkmark from '../../assets/icons/checkmark.svg';
 import magnifyingGlass from '../../assets/icons/magnifying-glass.svg';
 import illusCalendar from '../../assets/icons/illus-calendar.svg';
@@ -135,13 +137,38 @@ function ProductRow({ product, onSelect, showIsin }) {
   );
 }
 
+const VISIBLE = 4; // rows shown per list before "View all"
+
+/** One "Most held … in Auto Invest" list: 4 rows, "View all" shows the 10. */
+function TopListSection({ title, products, onSelect }) {
+  const [all, setAll] = useState(false);
+  return (
+    <div className="stack-8">
+      <p className="body-small subdued">{title}</p>
+      {(all ? products : products.slice(0, VISIBLE)).map((p) => (
+        <ProductRow key={p.id} product={p} onSelect={onSelect} />
+      ))}
+      <button type="button" className="view-all body-medium" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+        {all ? 'Show less' : 'View all'}
+        <img src={chevronDown} alt="" width="20" height="20" className={all ? 'is-flipped' : ''} />
+      </button>
+    </div>
+  );
+}
+
 function ChooseProductStep({ onSelect }) {
   const [query, setQuery] = useState('');
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return allProducts.filter((p) => p.name.toLowerCase().includes(q) || p.isin.toLowerCase().includes(q));
+    return allProducts.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.isin.toLowerCase().includes(q) || p.symbol?.toLowerCase().includes(q),
+    );
   }, [query]);
+  const groups = [
+    { label: 'Shares', items: results.filter((p) => p.type === 'share') },
+    { label: 'ETFs', items: results.filter((p) => p.type === 'etf') },
+  ].filter((g) => g.items.length);
 
   return (
     <div className="panel-block">
@@ -157,22 +184,24 @@ function ChooseProductStep({ onSelect }) {
       </label>
 
       {query ? (
-        <div className="stack-8">
-          <p className="body-small subdued">ETFs</p>
-          {results.length ? (
-            results.map((p) => <ProductRow key={p.id} product={p} onSelect={onSelect} showIsin />)
-          ) : (
-            <p className="body-regular subdued">No products found for “{query}”.</p>
-          )}
-        </div>
+        groups.length ? (
+          groups.map((g) => (
+            <div key={g.label} className="stack-8">
+              <p className="body-small subdued">{g.label}</p>
+              {g.items.map((p) => (
+                <ProductRow key={p.id} product={p} onSelect={onSelect} showIsin />
+              ))}
+            </div>
+          ))
+        ) : (
+          <p className="body-regular subdued">No products found for “{query}”.</p>
+        )
       ) : (
-        <div className="stack-8">
-          <p className="body-small subdued">Most held ETFs in Auto Invest</p>
-          {etfs.map((p) => (
-            <ProductRow key={p.id} product={p} onSelect={onSelect} />
-          ))}
+        <>
+          <TopListSection title="Most held shares in Auto Invest" products={topShares} onSelect={onSelect} />
+          <TopListSection title="Most held ETFs in Auto Invest" products={etfs} onSelect={onSelect} />
           <TopListDisclaimer />
-        </div>
+        </>
       )}
     </div>
   );
@@ -187,7 +216,7 @@ export function TopListDisclaimer() {
         <li>The data comes from our internal Data Warehouse.</li>
         <li>The prices displayed are sourced from Tradegate.</li>
         <li>The list only shows products that are available to trade for clients who registered on our website in (localisation).</li>
-        <li>The list shows most held ETFs in the past 6 months that are available for Auto Invest.</li>
+        <li>The list shows most held shares/ETFs in the past 6 months that are available for Auto Invest.</li>
         <li>The products are ranked by their combined value of all client positions in that product.</li>
       </ul>
       <p>

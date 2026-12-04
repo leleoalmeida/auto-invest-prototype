@@ -1,0 +1,42 @@
+/* Top lists: empty-state cards, full page and mobile rows. Table styles are .top-list in autoInvest.css. */
+.top-list-card__all { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--interactive); }
+.top-list-card + .top-list-card { margin-top: var(--space-060); }
+
+.top-page .ai-page__inner { gap: var(--space-060); padding-top: var(--space-060); }
+.top-page__crumbs { display: flex; align-items: center; gap: var(--space-020); }
+.top-page__back { display: inline-flex; align-items: center; gap: 2px; text-decoration: underline; font-weight: 500; }
+.top-page__head { display: flex; align-items: flex-start; gap: var(--space-030); padding-bottom: var(--space-060); }
+.top-page__head .ai-title { line-height: 32px; }
+.top-page__switch { align-self: flex-start; }
+
+/* Mobile row: tap to slide in the Auto Invest button */
+.m-top { position: relative; overflow: hidden; border-bottom: 1px solid var(--border-subdued); }
+.m-top__main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-030);
+  width: 100%;
+  padding: var(--space-030) 0;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  transition: transform 0.2s ease;
+}
+.m-top.is-open .m-top__main { transform: translateX(-124px); }
+.m-top__rank { width: 16px; flex-shrink: 0; }
+.m-top__name { flex: 1; min-width: 0; font-size: 14px; line-height: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-top__price { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.m-top__price .pos { color: var(--positive); }
+.m-top__price .neg { color: var(--negative); }
+.m-top__action { position: absolute; top: 0; right: 0; bottom: 0; width: 124px; display: grid; place-items: center; background: var(--surface-subdued); }
+.m-top__all { align-self: center; }
+
+@media (max-width: 767px) {
+  .top-page { padding: 0; }
+  .top-page .ai-page__inner { padding: var(--space-060) var(--space-050); }
+  .top-page__crumbs { flex-wrap: wrap; }
+  .top-page .m-block { padding: 0; border-bottom: 0; }
+}
