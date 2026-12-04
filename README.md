@@ -32,6 +32,10 @@ and upload the `dist/` folder.
 - **Manage plans** on *Portfolio → Auto Invest*: summary cards, active and inactive plans, and per-row actions from the
   `⋯` menu: edit, pause or edit pause dates, resume, cancel.
 - **Empty state**: with no active plans the tab shows the top-10 ETF table.
+- **Portfolio tab**: regular Shares and Trackers (ETFs) tables (static mock rows) plus the *Trackers (ETFs) via Auto
+  Invest* table, computed from the plans: every past execution (skipping paused dates) buys the plan amount. Filter
+  with the *All* dropdown; *View all plans* jumps to the Auto Invest tab. New plans only show up here after their
+  first execution date has passed.
 - Everything you do is saved in the browser (localStorage). **Reset demo** (bottom left) returns to the starting data.
 
 ## Where things are
@@ -41,11 +45,13 @@ src/
   data/mockData.js          ← all fake data: account, ETFs, starting plans, menu options
   state/store.jsx           ← plan state + actions (create, update, pause, resume, cancel), saved to localStorage
   lib/format.js             ← € formatting and date maths (next execution, upcoming investments)
+  lib/positions.js          ← turns plans into Auto Invest positions (qty, BEP, P/L) for the Portfolio tab
   styles/tokens.css         ← colours, spacing, radii, shadows, type styles (names match Figma variables)
   components/ui/            ← Button, IconButton, SelectionDropdown, DropdownMenu, Modal, Alert…
   components/shell/         ← side nav, search bar + Place order menu, account overview, Portfolio tabs
   features/setup/           ← the "Set up Auto Invest" side panel and all its steps (also used for Edit)
   features/autoInvest/      ← the Auto Invest tab and the pause / resume / cancel actions
+  features/portfolio/       ← the Portfolio tab (regular holdings + "via Auto Invest" table)
   assets/icons/             ← SVGs exported from Figma
 App.jsx                     ← which tab, panel and modal is open
 ```
@@ -57,6 +63,8 @@ App.jsx                     ← which tab, panel and modal is open
 | Change products, prices, balances or the starting plans | `src/data/mockData.js` (set `initialPlans` to `[]` to start empty) |
 | Change copy in the setup flow | `src/features/setup/SetupPanel.jsx` |
 | Change copy or columns on the Auto Invest tab | `src/features/autoInvest/AutoInvestPage.jsx` |
+| Change the static Shares / ETF holdings | `shares` and `trackers` in `src/features/portfolio/PortfolioPage.jsx` |
+| Change how Auto Invest P/L is faked | `src/lib/positions.js` |
 | Change a colour or spacing everywhere | `src/styles/tokens.css` |
 | Add frequencies, execution days or amount presets | `frequencies`, `executionDays`, `amountPresets` in `mockData.js` |
 
@@ -65,7 +73,7 @@ After changing `mockData.js`, click **Reset demo** so the browser picks up the n
 ## Roadmap
 
 1. ✅ Core loop (desktop): setup flow, Auto Invest tab, plan actions, empty state
-2. Portfolio integration: "Trackers (ETFs) via Auto Invest" table fed by the plans
+2. ✅ Portfolio integration: "Trackers (ETFs) via Auto Invest" table fed by the plans
 3. Demo panel: toggles for fees, errors, maintenance mode, low balance
 4. Mobile layouts
 5. Stretch: sell flow, Orders/Transactions rows, notifications

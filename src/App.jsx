@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { AccountOverview, PortfolioTabs, SearchBar, SideNav } from './components/shell/Shell.jsx';
 import SetupPanel from './features/setup/SetupPanel.jsx';
 import AutoInvestPage from './features/autoInvest/AutoInvestPage.jsx';
+import PortfolioPage from './features/portfolio/PortfolioPage.jsx';
 import { CancelPlanModal, PausePanel, ResumePlanModal, SuccessModal } from './features/autoInvest/PlanActions.jsx';
 import { useStore } from './state/store.jsx';
 
@@ -48,7 +49,7 @@ export default function App() {
         <PortfolioTabs active={tab} onChange={setTab} />
 
         {tab === 'autoInvest' && <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />}
-        {tab === 'portfolio' && <Placeholder title="Portfolio" note="Coming in milestone 2: Auto Invest positions in the Portfolio tables." />}
+        {tab === 'portfolio' && <PortfolioPage onViewPlans={() => setTab('autoInvest')} />}
         {tab === 'lending' && <Placeholder title="Securities Lending" note="Not part of this prototype." />}
       </main>
 

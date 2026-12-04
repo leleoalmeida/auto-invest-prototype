@@ -113,7 +113,7 @@ function Th({ children, info, align = 'left', sort }) {
   );
 }
 
-function Pagination() {
+export function Pagination() {
   return (
     <div className="pagination">
       <div className="pagination__pages">

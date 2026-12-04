@@ -1,0 +1,52 @@
+/* Portfolio tab. Reuses .ai-page, .filter-select and .pagination from autoInvest.css. */
+.pf-header { display: flex; flex-direction: column; gap: var(--space-060); padding: 40px 0 16px; }
+.pf-title { line-height: 36px; }
+.pf-filters { display: flex; justify-content: space-between; align-items: center; }
+.pf-filter { width: 192px; }
+
+.pf-section { display: flex; flex-direction: column; gap: var(--space-060); padding-top: 40px; }
+.pf-section__title { font-size: 20px; line-height: 30px; font-weight: 400; }
+.pf-section__head { display: flex; align-items: center; gap: var(--space-020); }
+.pf-section__held { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 12px; line-height: 18px; color: var(--text-subdued); }
+.pf-link { font-size: 12px; line-height: 24px; color: var(--interactive); text-decoration: underline; }
+.pf-section .pagination { margin-top: 0; }
+
+.pf-table-wrap { overflow-x: auto; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 21px; }
+.pf-table th { padding: var(--space-020) 8px; font-weight: 500; color: var(--text-subdued); white-space: nowrap; }
+.pf-table td { padding: var(--space-030) 8px; white-space: nowrap; }
+.pf-table tbody tr:hover td { background: var(--surface-subdued); }
+.pf-table .align-left { text-align: left; }
+.pf-table .align-right { text-align: right; }
+.pf-table .align-right .th { justify-content: flex-end; }
+.pf-table .col-product { width: 282px; max-width: 282px; padding-left: var(--space-030); border-right: 1px solid var(--border); }
+.pf-table td:nth-child(2), .pf-table th:nth-child(2) { padding-left: var(--space-040); }
+.pf-table .pos { color: var(--positive); }
+.pf-table .neg { color: var(--negative); }
+.pf-table .col-list { width: 36px; padding-right: var(--space-030); }
+.pf-empty { color: var(--text-subdued); text-align: center; padding: var(--space-080) 0 !important; }
+
+.pf-product { display: flex; align-items: center; justify-content: space-between; gap: var(--space-020); }
+.pf-product__left { display: flex; align-items: center; gap: var(--space-020); min-width: 0; }
+.pf-product__trade { display: flex; gap: 4px; }
+.pf-product__name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.pf-product__right { display: flex; align-items: center; gap: var(--space-020); }
+.pf-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; }
+
+.tiny-trade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-height: 24px;
+  border: 1px solid;
+  border-radius: var(--radii-full);
+  background: var(--surface);
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 500;
+}
+.tiny-trade--buy { border-color: var(--positive); color: var(--positive); }
+.tiny-trade--sell { border-color: var(--negative); color: var(--negative); }
+
+.market-status { display: inline-flex; align-items: center; gap: 4px; color: var(--text-subdued); }

@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="list">
+<path id="menu" d="M17 5.5L17 7L7 7L7 5.5L17 5.5ZM17 9.25L17 10.75L7 10.75L7 9.25L17 9.25ZM17 13L17 14.5L7 14.5L7 13L17 13Z" fill="#0095D2"/>
+<path id="menu_2" d="M3 14.5V13H5V14.5H3ZM3 10.75V9.25H5V10.75H3ZM3 7V5.5H5V7H3Z" fill="#0095D2"/>
+</g>
+</svg>
