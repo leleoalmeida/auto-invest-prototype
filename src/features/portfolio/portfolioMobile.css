@@ -1,0 +1,42 @@
+/* Mobile Portfolio tab (Figma "Mobile - Portfolio"). */
+.m-pf-filter { display: flex; justify-content: space-between; align-items: center; padding: var(--space-060) var(--space-050) var(--space-020); }
+.m-pf-filter__select { width: 196px; }
+.m-pf-filter__select select { font-size: 12px; font-weight: 500; }
+
+.m-pf-section { display: flex; flex-direction: column; padding: var(--space-060) var(--space-050) var(--space-040); border-bottom: 1px solid var(--border); overflow: hidden; }
+.m-pf-section__title { font-size: 16px; line-height: 24px; font-weight: 500; padding-bottom: var(--space-040); }
+.m-pf-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 18px; font-weight: 500; }
+.m-pf-head__sort { display: flex; align-items: center; gap: 4px; }
+.m-pf-head__arrow { transform: rotate(180deg); }
+.m-pf-head__accent { color: var(--interactive); }
+
+.m-pf-ai-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: var(--space-040); }
+.m-pf-ai-head__row { display: flex; justify-content: space-between; align-items: center; }
+.m-pf-ai-head__held { display: flex; align-items: center; gap: 8px; font-size: 10px; line-height: 16px; color: var(--text-subdued); }
+.m-pf-empty { padding: var(--space-060) 0; text-align: center; }
+
+/* Row with a Sell action that slides in when tapped */
+.m-pos { position: relative; border-bottom: 1px solid var(--border-subdued); }
+.m-pos:last-child { border-bottom: 0; }
+.m-pos__main {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-030);
+  width: 100%;
+  padding: var(--space-030) 0;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  transition: transform 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+.m-pos.is-open .m-pos__main { transform: translateX(-72px); }
+.m-pos__left { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.m-pos__name { font-size: 14px; line-height: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-pos__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; white-space: nowrap; }
+.m-pos__right .body-medium { font-size: 14px; line-height: 21px; }
+.m-pos__actions { position: absolute; top: 0; right: 0; bottom: 0; width: 72px; display: grid; place-items: center; background: var(--surface-subdued); }
+.m-pos .pos { color: var(--positive); }
+.m-pos .neg { color: var(--negative); }

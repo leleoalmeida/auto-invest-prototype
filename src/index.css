@@ -5,3 +5,9 @@
 
 .success-modal__head { display: flex; justify-content: flex-end; }
 
+
+/* Mobile (≤ 767px). Component-specific mobile rules live in each component's CSS file. */
+@media (max-width: 767px) {
+  .app-main { margin-left: 0; padding-bottom: 80px; overflow-x: clip; }
+  .app-main::before { display: none; }
+}

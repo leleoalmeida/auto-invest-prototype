@@ -70,7 +70,7 @@ export function SideNav({ active, onNavigate }) {
   );
 }
 
-const placeOrderItems = [
+export const placeOrderItems = [
   { id: 'order', title: 'Place order', text: 'Place an order fast and easily' },
   { id: 'autoInvest', title: 'Auto Invest', text: 'Set up recurring investments', isNew: true },
   { id: 'combination', title: 'Combination order', text: 'Combine multiple option contracts' },

@@ -18,6 +18,8 @@ import {
   minimumAmount,
 } from '../../data/mockData.js';
 import { dateLong, dateShort, money, moneyTight, monthYear, ordinal, signed, upcomingDates } from '../../lib/format.js';
+import { useIsMobile } from '../../lib/useIsMobile.js';
+import { MobileNavBar } from '../../components/shell/MobileShell.jsx';
 import { feeFor, newPlanId, productById, useAccount, useStore } from '../../state/store.jsx';
 import { Alert, Button, IconButton, SelectionDropdown, TypeBadge } from '../../components/ui/ui.jsx';
 import closeButton from '../../assets/icons/close-button.svg';
@@ -484,6 +486,7 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
   const { state, dispatch } = useStore();
 
   const { demo } = state;
+  const isMobile = useIsMobile();
   const firstStep = mode === 'edit' || productId ? 'amount' : state.hideIntro ? 'choose' : 'intro';
   const startStep = demo.maintenance && mode === 'create' ? 'loading' : firstStep;
   const [step, setStep] = useState(startStep);
@@ -540,7 +543,12 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
 
   return (
     <aside className="side-panel" aria-label={title}>
-      {step !== 'processing' && <PanelHeader title={title} onBack={canGoBack && !statusStep ? back : undefined} onClose={onClose} />}
+      {isMobile ? (
+        // Mobile (Figma "Mobile - Setup Auto Invest"): the app's blue bar; its back chevron steps back or closes.
+        <MobileNavBar onBack={canGoBack && !statusStep ? back : onClose} />
+      ) : (
+        step !== 'processing' && <PanelHeader title={title} onBack={canGoBack && !statusStep ? back : undefined} onClose={onClose} />
+      )}
       <div className="side-panel__scroll">
         {step === 'loading' && <LoadingStep onDone={() => setStep('maintenance')} />}
         {step === 'maintenance' && (

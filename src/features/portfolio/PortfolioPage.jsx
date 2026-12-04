@@ -26,10 +26,10 @@ const signed2 = (n) => `${sign(n)}${n2.format(Math.abs(n))}`;
 const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 
 /* Static holdings bought outside Auto Invest. Edit freely. */
-const shares = [
+export const shares = [
   { name: 'ING Group', symbol: 'INGA', isin: 'NL0011821202', exchange: 'EAM', qty: 1, price: 16.152, bep: 15.422, dayPL: 0.09, dayPLPct: 0.54, unrealised: 0.7, unrealisedPct: 4.57, totalPL: -1.64 },
 ];
-const trackers = [
+export const trackers = [
   { name: 'Vanguard FTSE All-World UCITS ETF USD Dis', symbol: 'VWRL', isin: 'IE00B3RBWM25', exchange: 'EAM', qty: 2, price: 118.42, bep: 112.9, dayPL: 0.18, dayPLPct: 0.54, unrealised: 11.04, unrealisedPct: 4.89, totalPL: 9.04 },
   { name: 'VanEck AEX UCITS ETF', symbol: 'TAEX', isin: 'NL0009272749', exchange: 'EAM', qty: 1, price: 87.4, bep: 89.15, dayPL: 0.08, dayPLPct: 0.09, unrealised: -1.75, unrealisedPct: -1.96, totalPL: -2.75 },
 ];

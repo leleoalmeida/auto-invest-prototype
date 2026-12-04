@@ -202,3 +202,11 @@
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 767px) {
+  /* Panels become full-screen pages */
+  .side-panel { width: 100%; border-left: 0; box-shadow: none; z-index: 40; }
+  .side-panel-scrim { display: none; }
+  .amount-presets { width: 100%; gap: 12px; }
+  .amount-presets .chip { flex: 1; height: 44px; padding: 0; box-shadow: var(--shadow-subtle); }
+}

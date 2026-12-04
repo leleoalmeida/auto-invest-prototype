@@ -7,9 +7,13 @@ import { AccountOverview, PortfolioTabs, SearchBar, SideNav } from './components
 import SetupPanel from './features/setup/SetupPanel.jsx';
 import AutoInvestPage from './features/autoInvest/AutoInvestPage.jsx';
 import PortfolioPage from './features/portfolio/PortfolioPage.jsx';
+import PortfolioMobile from './features/portfolio/PortfolioMobile.jsx';
+import AutoInvestMobile from './features/autoInvest/AutoInvestMobile.jsx';
 import { CancelPlanModal, PausePanel, ResumePlanModal, SuccessModal } from './features/autoInvest/PlanActions.jsx';
 import { useStore } from './state/store.jsx';
 import DemoPanel from './components/demo/DemoPanel.jsx';
+import { MobileNavBar, MobileTabBar } from './components/shell/MobileShell.jsx';
+import { useIsMobile } from './lib/useIsMobile.js';
 
 function Placeholder({ title, note }) {
   return (
@@ -22,6 +26,7 @@ function Placeholder({ title, note }) {
 
 export default function App() {
   const { dispatch } = useStore();
+  const isMobile = useIsMobile();
   const [tab, setTab] = useState('autoInvest');
   // panel: null | { type: 'setup', productId? } | { type: 'edit', plan } | { type: 'pause', plan }
   const [panel, setPanel] = useState(null);
@@ -43,16 +48,25 @@ export default function App() {
 
   return (
     <div className="app">
-      <SideNav active="portfolio" onNavigate={() => {}} />
+      {!isMobile && <SideNav active="portfolio" onNavigate={() => {}} />}
       <main className="app-main">
-        <SearchBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />
-        <AccountOverview />
+        {isMobile ? (
+          <MobileNavBar onBack={() => setTab('portfolio')} />
+        ) : (
+          <>
+            <SearchBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />
+            <AccountOverview />
+          </>
+        )}
         <PortfolioTabs active={tab} onChange={setTab} />
 
-        {tab === 'autoInvest' && <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />}
-        {tab === 'portfolio' && <PortfolioPage onViewPlans={() => setTab('autoInvest')} />}
+        {tab === 'autoInvest' &&
+          (isMobile ? <AutoInvestMobile onSetup={openSetup} onAction={onPlanAction} /> : <AutoInvestPage onSetup={openSetup} onAction={onPlanAction} />)}
+        {tab === 'portfolio' &&
+          (isMobile ? <PortfolioMobile onViewPlans={() => setTab('autoInvest')} /> : <PortfolioPage onViewPlans={() => setTab('autoInvest')} />)}
         {tab === 'lending' && <Placeholder title="Securities Lending" note="Not part of this prototype." />}
       </main>
+      {isMobile && <MobileTabBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />}
 
       {panel && <div className="side-panel-scrim" onClick={closePanel} />}
       {panel?.type === 'setup' && (

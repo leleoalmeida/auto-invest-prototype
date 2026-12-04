@@ -43,7 +43,8 @@ const filters = [
 ];
 
 /* Summary ----------------------------------------------------------------- */
-function SummaryCards({ plans }) {
+/** Numbers for the summary cards (shared with the mobile page). */
+export function summarize(plans) {
   const live = plans.filter((p) => p.status !== 'inactive');
   const start = today();
   const in30 = new Date(start);
@@ -55,6 +56,11 @@ function SummaryCards({ plans }) {
     .reduce((acc, e) => ((acc[e.iso] = (acc[e.iso] ?? 0) + e.amount), acc), {});
   const upcomingList = Object.entries(upcoming).sort(([a], [b]) => a.localeCompare(b));
   const next30 = upcomingList.filter(([iso]) => iso <= toISO(in30)).reduce((s, [, a]) => s + a, 0);
+  return { live, upcomingList, next30 };
+}
+
+function SummaryCards({ plans }) {
+  const { live, upcomingList, next30 } = summarize(plans);
 
   return (
     <section className="ai-section">
@@ -138,6 +144,19 @@ function SectionHeader({ title }) {
   );
 }
 
+/** The "⋯" menu for a live plan (also used on the mobile plan page). */
+export function planMenuItems(plan, onAction) {
+  const paused = plan.status === 'paused';
+  return [
+    { label: 'Edit plan', icon: menuPen, onSelect: () => onAction('edit', plan) },
+    paused
+      ? { label: 'Edit pause dates', icon: menuPause, onSelect: () => onAction('pause', plan) }
+      : { label: 'Pause plan', icon: menuPause, onSelect: () => onAction('pause', plan) },
+    paused && { label: 'Resume plan', icon: menuRefresh, onSelect: () => onAction('resume', plan) },
+    { label: 'Cancel plan', icon: menuBin, onSelect: () => onAction('cancel', plan) },
+  ].filter(Boolean);
+}
+
 function ActivePlansTable({ plans, onAction }) {
   const sorted = [...plans].sort((a, b) => productById(a.productId).name.localeCompare(productById(b.productId).name));
   return (
@@ -162,14 +181,7 @@ function ActivePlansTable({ plans, onAction }) {
             const product = productById(plan.productId);
             const paused = plan.status === 'paused';
             const next = nextExecution(plan);
-            const items = [
-              { label: 'Edit plan', icon: menuPen, onSelect: () => onAction('edit', plan) },
-              paused
-                ? { label: 'Edit pause dates', icon: menuPause, onSelect: () => onAction('pause', plan) }
-                : { label: 'Pause plan', icon: menuPause, onSelect: () => onAction('pause', plan) },
-              paused && { label: 'Resume plan', icon: menuRefresh, onSelect: () => onAction('resume', plan) },
-              { label: 'Cancel plan', icon: menuBin, onSelect: () => onAction('cancel', plan) },
-            ].filter(Boolean);
+            const items = planMenuItems(plan, onAction);
             return (
               <tr key={plan.id}>
                 <td className="col-product">
@@ -234,7 +246,7 @@ function InactivePlansTable({ plans }) {
 }
 
 /* Empty state ------------------------------------------------------------- */
-function EmptyPlans({ onSetup, inactiveOnly }) {
+export function EmptyPlans({ onSetup, inactiveOnly }) {
   return (
     <div className="empty-plans">
       <p className="h2" style={{ fontSize: 20 }}>{inactiveOnly ? 'No inactive plans' : 'No active plans yet'}</p>

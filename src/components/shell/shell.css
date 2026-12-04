@@ -171,3 +171,10 @@
 .tab:hover { color: var(--text); }
 .tab.is-active { color: var(--text); border-bottom-color: var(--interactive); }
 @media (max-width: 1500px) { .tabbar__inner { padding-left: 0; } }
+
+@media (max-width: 767px) {
+  .tabbar { position: sticky; top: 60px; z-index: 15; padding: 0 var(--space-060); overflow-x: auto; }
+  .tabbar__inner { gap: var(--space-060); padding-left: 0; }
+  .tab { height: auto; padding: var(--space-040) 0; font-weight: 600; white-space: nowrap; }
+  .tab .new-tag { background: var(--surface-subdued); padding: 0 12px; font-weight: 600; }
+}
