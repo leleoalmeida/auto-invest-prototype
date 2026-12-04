@@ -1,0 +1,185 @@
+/* Side panel frame -------------------------------------------------------- */
+.side-panel-scrim {
+  position: fixed;
+  inset: 0 0 0 80px;
+  background: rgba(15, 23, 26, 0.16);
+  z-index: 25;
+  animation: fade-in 0.2s ease-out;
+}
+.side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-prominent);
+  z-index: 26;
+  animation: slide-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes slide-in { from { transform: translateX(100%); } }
+.side-panel__scroll { flex: 1; overflow-y: auto; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-040);
+  padding: var(--space-030) var(--space-060);
+  border-bottom: 1px solid var(--border);
+}
+.panel-header__back { display: flex; align-items: center; gap: var(--space-010); padding: var(--space-020) 0; }
+.panel-header__title { flex: 1; }
+
+.panel-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-080);
+  padding: var(--space-060);
+}
+.panel-block--confirm { padding: 30px var(--space-060) var(--space-120); border-bottom: 1px solid rgba(0, 0, 0, 0.2); }
+
+/* Layout helpers ---------------------------------------------------------- */
+.stack-4 { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.stack-6 { display: flex; flex-direction: column; gap: 6px; }
+.stack-8 { display: flex; flex-direction: column; gap: 8px; }
+.stack-12 { display: flex; flex-direction: column; gap: 12px; }
+.stack-16 { display: flex; flex-direction: column; gap: 16px; }
+.center { text-align: center; }
+.text-14 { font-size: 14px; line-height: 21px; }
+.divider { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border); }
+.pos { color: var(--positive); }
+.neg { color: var(--negative); }
+.kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* Step 1: intro ----------------------------------------------------------- */
+.intro-illustration {
+  position: relative;
+  height: 124px;
+  border-radius: var(--radii-020);
+  background: var(--surface-subdued);
+  overflow: hidden;
+}
+.ill { position: absolute; }
+.ill--grey { left: 32px; top: 86px; width: 16.5px; height: 16.5px; background: var(--grey-200); transform: rotate(21.47deg); }
+.ill--light { left: 275px; top: 16px; width: 15px; height: 15px; background: #eceded; transform: rotate(-39.23deg); }
+.ill--dot { left: 70px; top: 16px; width: 17px; height: 17px; border-radius: 50%; background: var(--interactive); }
+.ill--triangle { left: 283px; top: 84px; transform: rotate(-24.17deg); }
+.ill--calendar { left: 122px; top: 31px; }
+.ill--sparkle { left: 180px; top: 14px; }
+
+.how-it-works { display: flex; flex-direction: column; gap: 12px; }
+.how-it-works__step { display: flex; align-items: center; gap: 12px; }
+.step-badge {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-050);
+  color: var(--interactive);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+}
+
+.checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.checkbox input { position: absolute; opacity: 0; pointer-events: none; }
+.checkbox__box {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radii-010);
+  background: var(--surface);
+}
+.checkbox input:focus-visible + .checkbox__box { outline: 2px solid var(--interactive); outline-offset: 2px; }
+
+/* Step 2-3: choose product ------------------------------------------------ */
+.panel-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-010);
+  height: 40px;
+  padding: 0 var(--space-030) 0 var(--space-020);
+  border: 1px solid var(--border);
+  border-radius: var(--radii-full);
+}
+.panel-search:focus-within { border-color: var(--interactive); }
+.panel-search img { margin: 0 4px; }
+.panel-search input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit; background: none; color: var(--text); }
+.panel-search input::placeholder { color: var(--text-subdued); }
+.panel-search__clear { font-size: 20px; line-height: 1; color: var(--interactive); padding: 0 4px; }
+
+.product-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-030);
+  padding: var(--space-030);
+  border: 1px solid var(--border);
+  border-radius: var(--radii-020);
+  text-align: left;
+  background: var(--surface);
+}
+.product-card:hover { border-color: var(--interactive); background: var(--surface-subdued); }
+.product-card__name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.product-card__price { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.product-card__ccy { display: flex; align-items: center; gap: 4px; }
+
+.disclaimer { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.disclaimer ul { margin: 0; padding-left: 14px; }
+
+/* Step 4-5: amount -------------------------------------------------------- */
+.product-line { display: flex; align-items: center; gap: 8px; }
+.product-line .h4 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.product-line__change { margin-left: auto; color: var(--interactive); padding: var(--space-020) 0; }
+
+.setup-controls { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0 12px; }
+.setup-controls .h4 { margin-bottom: 8px; }
+.amount-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 51px;
+  font-size: 52px;
+  line-height: 51px;
+  font-weight: 500;
+  cursor: text;
+}
+.amount-input input {
+  width: auto;
+  min-width: 2px;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  caret-color: var(--interactive);
+}
+.amount-input:not(.has-value) input { width: 2px; }
+.amount-presets { display: flex; gap: 8px; margin-top: 8px; }
+.chip {
+  height: 36px;
+  padding: 0 var(--space-040);
+  border: 1px solid var(--border);
+  border-radius: var(--radii-full);
+  background: var(--surface);
+}
+.chip:hover { border-color: var(--interactive); }
+
+/* Step 6: summary --------------------------------------------------------- */
+.summary-head { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; text-align: center; }
+.summary-head .h4 { line-height: 18px; }
+.summary-head__amount { font-size: 40px; line-height: 51px; font-weight: 500; }
+
+/* Step 7-8 ---------------------------------------------------------------- */
+.processing { display: grid; place-items: center; height: 100%; min-height: 400px; }
+.processing video { width: 160px; height: 160px; }
+.success-check { width: 64px; height: 64px; padding: 11px; box-sizing: border-box; }
+.panel-block--confirm .link { font: inherit; color: var(--interactive); }

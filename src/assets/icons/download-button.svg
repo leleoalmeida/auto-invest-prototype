@@ -1,0 +1,34 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="92" height="92" viewBox="0 0 92 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon button" filter="url(#filter0_ddd_0_236)">
+<path d="M24 38C24 25.8497 33.8497 16 46 16V16C58.1503 16 68 25.8497 68 38V38C68 50.1503 58.1503 60 46 60V60C33.8497 60 24 50.1503 24 38V38Z" fill="white" shape-rendering="crispEdges"/>
+<path d="M46 16.5C57.8741 16.5 67.5 26.1259 67.5 38C67.5 49.8741 57.8741 59.5 46 59.5C34.1259 59.5 24.5 49.8741 24.5 38C24.5 26.1259 34.1259 16.5 46 16.5Z" stroke="#D6DDE0" shape-rendering="crispEdges"/>
+<g id="download">
+<path id="download_2" d="M42 37L46 41L50 37L48.9375 35.9375L46.75 38.125V31H45.25V38.125L43.0625 35.9375L42 37Z" fill="#0096D3"/>
+<path id="Rectangle 3467738" d="M40 42.5H52V44H40V42.5Z" fill="#0096D3"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_ddd_0_236" x="0" y="0" width="92" height="92" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="1"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_236"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_236" result="effect2_dropShadow_0_236"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="12"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.02 0"/>
+<feBlend mode="normal" in2="effect2_dropShadow_0_236" result="effect3_dropShadow_0_236"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect3_dropShadow_0_236" result="shape"/>
+</filter>
+</defs>
+</svg>

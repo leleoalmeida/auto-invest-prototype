@@ -1,0 +1,76 @@
+# Auto Invest prototype
+
+A clickable, stateful prototype of DEGIRO **Auto Invest** (recurring investment plans), built from the
+"Refined Designs" page of the Figma file *Investment Plans – PXC-21*. Scope is the **ETF-only MVP**, desktop web.
+
+It is a prototype, not production code: there is no backend; all data is fake and lives in the browser.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 20 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL it prints (usually http://localhost:5173).
+
+To make a static build you can host anywhere (GitHub Pages, Netlify, an internal server):
+
+```bash
+npm run build
+```
+
+and upload the `dist/` folder.
+
+## What you can do in it
+
+- **Set up a plan**: from *Place order → Auto Invest*, from *Set up a new plan* on the Auto Invest tab, or from the
+  *Auto Invest* button on a row of the "Most held ETFs" table. Steps: intro → choose ETF (list or search) → amount and
+  frequency → summary (execution day, first and last execution) → animation → confirmation.
+- **Manage plans** on *Portfolio → Auto Invest*: summary cards, active and inactive plans, and per-row actions from the
+  `⋯` menu: edit, pause or edit pause dates, resume, cancel.
+- **Empty state**: with no active plans the tab shows the top-10 ETF table.
+- Everything you do is saved in the browser (localStorage). **Reset demo** (bottom left) returns to the starting data.
+
+## Where things are
+
+```
+src/
+  data/mockData.js          ← all fake data: account, ETFs, starting plans, menu options
+  state/store.jsx           ← plan state + actions (create, update, pause, resume, cancel), saved to localStorage
+  lib/format.js             ← € formatting and date maths (next execution, upcoming investments)
+  styles/tokens.css         ← colours, spacing, radii, shadows, type styles (names match Figma variables)
+  components/ui/            ← Button, IconButton, SelectionDropdown, DropdownMenu, Modal, Alert…
+  components/shell/         ← side nav, search bar + Place order menu, account overview, Portfolio tabs
+  features/setup/           ← the "Set up Auto Invest" side panel and all its steps (also used for Edit)
+  features/autoInvest/      ← the Auto Invest tab and the pause / resume / cancel actions
+  assets/icons/             ← SVGs exported from Figma
+App.jsx                     ← which tab, panel and modal is open
+```
+
+### Common edits
+
+| I want to… | Edit |
+| --- | --- |
+| Change products, prices, balances or the starting plans | `src/data/mockData.js` (set `initialPlans` to `[]` to start empty) |
+| Change copy in the setup flow | `src/features/setup/SetupPanel.jsx` |
+| Change copy or columns on the Auto Invest tab | `src/features/autoInvest/AutoInvestPage.jsx` |
+| Change a colour or spacing everywhere | `src/styles/tokens.css` |
+| Add frequencies, execution days or amount presets | `frequencies`, `executionDays`, `amountPresets` in `mockData.js` |
+
+After changing `mockData.js`, click **Reset demo** so the browser picks up the new starting data.
+
+## Roadmap
+
+1. ✅ Core loop (desktop): setup flow, Auto Invest tab, plan actions, empty state
+2. Portfolio integration: "Trackers (ETFs) via Auto Invest" table fed by the plans
+3. Demo panel: toggles for fees, errors, maintenance mode, low balance
+4. Mobile layouts
+5. Stretch: sell flow, Orders/Transactions rows, notifications
+
+## Design source
+
+Figma: *Investment Plans – PXC-21 → Refined Designs* (sections "Setting up an Auto Invest", "Order panel component",
+"Manage your plan", "Only ETFs – MVP launch").

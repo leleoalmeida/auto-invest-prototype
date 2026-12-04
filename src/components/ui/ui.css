@@ -1,0 +1,171 @@
+/* Buttons ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-040);
+  height: 45px;
+  padding: var(--space-030) var(--space-080);
+  border-radius: var(--radii-full);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.btn--sm { height: 44px; }
+.btn--full { width: 100%; }
+.btn--primary { background: var(--interactive); color: var(--white); }
+.btn--primary:hover { background: #0083b9; }
+.btn--primary:disabled { background: var(--surface-subdued); color: var(--text-subdued); cursor: default; }
+.btn--secondary { border: 1px solid var(--text); color: var(--text); padding-left: var(--space-040); padding-right: var(--space-040); }
+.btn--secondary:hover { background: var(--surface-subdued); }
+.btn--outline { border: 1px solid var(--text); color: var(--text); height: 44px; padding: 0 var(--space-040) 0 var(--space-030); gap: var(--space-030); }
+.btn--outline:hover { background: var(--surface-subdued); }
+.btn--link { height: auto; padding: var(--space-020) 0; color: var(--interactive); gap: var(--space-010); }
+.btn--tiny {
+  height: auto;
+  min-height: 24px;
+  padding: 0 var(--space-030);
+  gap: 4px;
+  border: 1px solid var(--interactive);
+  background: var(--surface);
+  color: var(--interactive);
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 500;
+}
+.btn--tiny img { width: 16px; height: 16px; order: -1; }
+.btn--tiny:hover { background: var(--blue-050); }
+
+/* Icon button: 44px hit area, 92px Figma graphic centred with its shadow. */
+.icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.icon-btn img {
+  position: absolute;
+  top: -16px;
+  left: -24px;
+  width: 92px;
+  height: 92px;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Type badge ("B") -------------------------------------------------------- */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--text-subdued);
+  border-radius: 4px;
+  color: var(--text-subdued);
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Alert ------------------------------------------------------------------- */
+.alert {
+  display: flex;
+  gap: var(--space-040);
+  align-items: flex-start;
+  min-height: 68px;
+  padding: var(--space-030) var(--space-040);
+  border-radius: var(--radii-020);
+  background: var(--surface-subdued);
+  font-size: 12px;
+  line-height: 18px;
+}
+.alert__icon { width: 24px; height: 24px; flex-shrink: 0; }
+.alert__body { display: flex; flex-direction: column; gap: var(--space-020); align-items: flex-start; flex: 1; }
+.alert__body .link--plain { color: inherit; }
+
+/* Dropdown menu ----------------------------------------------------------- */
+.dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+  padding: var(--space-040) var(--space-030);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radii-060);
+  box-shadow: var(--shadow-prominent);
+  z-index: 30;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-040);
+  padding: var(--space-040);
+  border-radius: var(--radii-020);
+  text-align: left;
+  white-space: nowrap;
+}
+.dropdown-item span { flex: 1; }
+.dropdown-item:hover,
+.dropdown-item.is-selected { background: var(--surface-subdued); }
+
+/* Selection dropdown ------------------------------------------------------ */
+.selection-dropdown-wrap { position: relative; width: 100%; }
+.selection-dropdown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-020);
+  width: 100%;
+  padding: var(--space-030) var(--space-040);
+  border-radius: var(--radii-040);
+  background: var(--surface-subdued);
+  box-shadow: inset 0 0 0 1px transparent;
+  text-align: left;
+}
+.selection-dropdown:hover,
+.selection-dropdown.is-open { box-shadow: inset 0 0 0 1px var(--interactive); }
+.selection-dropdown:active { background: var(--surface); }
+.selection-dropdown__label { flex: 1; color: var(--text-subdued); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selection-dropdown__value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selection-dropdown__chevron { transition: transform 0.15s; }
+.selection-dropdown.is-open .selection-dropdown__chevron { transform: rotate(180deg); }
+.selection-dropdown__menu { position: absolute; top: calc(100% + 4px); right: 0; }
+
+/* Row menu ("⋯") ---------------------------------------------------------- */
+.menu-button { position: relative; display: inline-flex; }
+.menu-button__trigger { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.menu-button__trigger:hover { background: var(--surface-subdued); }
+.menu-button__menu { position: absolute; top: calc(100% + 4px); right: 0; width: 260px; }
+
+/* Modal ------------------------------------------------------------------- */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--scrim);
+  animation: fade-in 0.15s ease-out;
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-060);
+  max-width: calc(100vw - 32px);
+  padding: var(--space-080);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radii-060);
+  box-shadow: var(--shadow-prominent);
+  animation: pop-in 0.18s ease-out;
+}
+.modal__divider { height: 1px; background: var(--border); }
+.modal__actions { display: flex; gap: var(--space-040); justify-content: flex-end; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }

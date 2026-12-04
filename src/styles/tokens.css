@@ -1,0 +1,59 @@
+/*
+ * DEGIRO design tokens (light mode), taken from the Figma Core Library
+ * variables used in "Investment Plans - PXC-21". Variable names match
+ * Figma so a token can be looked up in either place.
+ */
+:root {
+  /* Colour */
+  --interactive: #0095d2;
+  --text: #0f171a;
+  --text-subdued: #65757b;
+  --border: #d6dde0;
+  --border-subdued: #edf2f4;
+  --surface: #ffffff;
+  --surface-subdued: #f3f7f9;
+  --surface-alternate: #162228;
+  --surface-alternate-subdued: #213036;
+  --positive: #1e8302;
+  --negative: #e40101;
+  --warning: #da6805;
+  --blue-050: #e0f6ff;
+  --grey-200: #d6dde0;
+  --white: #ffffff;
+  --scrim: rgba(15, 23, 26, 0.6);
+
+  /* Spacing */
+  --space-010: 4px;
+  --space-020: 8px;
+  --space-030: 12px;
+  --space-040: 16px;
+  --space-050: 16px;
+  --space-060: 20px;
+  --space-080: 24px;
+  --space-120: 40px;
+
+  /* Corner radii */
+  --radii-010: 4px;
+  --radii-020: 8px;
+  --radii-040: 16px;
+  --radii-060: 24px;
+  --radii-full: 300px;
+
+  /* Elevation */
+  --shadow-subtle: 0 0 2px rgba(0, 0, 0, 0.08), 0 4px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.02);
+  --shadow-prominent: 0 0 4px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.08), 0 16px 40px rgba(0, 0, 0, 0.08);
+
+  /* Type */
+  --font: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Text styles, named as in Figma */
+.h2 { font-size: 20px; line-height: 30px; font-weight: 400; }
+.h3 { font-size: 16px; line-height: 24px; font-weight: 400; }
+.h4 { font-size: 14px; line-height: 21px; font-weight: 500; }
+.body-regular { font-size: 12px; line-height: 18px; font-weight: 400; }
+.body-medium { font-size: 12px; line-height: 18px; font-weight: 500; }
+.body-small { font-size: 10px; line-height: 16px; font-weight: 400; }
+.label-large { font-size: 14px; line-height: 21px; font-weight: 600; }
+.label-small { font-size: 10px; line-height: 15px; font-weight: 500; }
+.subdued { color: var(--text-subdued); }
