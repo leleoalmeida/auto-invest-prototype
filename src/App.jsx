@@ -2,7 +2,7 @@
  * App frame + navigation state. Which tab is open, and which panel or modal
  * is showing, lives here; plan data lives in state/store.jsx.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AccountOverview, PortfolioTabs, SearchBar, SideNav } from './components/shell/Shell.jsx';
 import SetupPanel from './features/setup/SetupPanel.jsx';
 import AutoInvestPage from './features/autoInvest/AutoInvestPage.jsx';
@@ -18,6 +18,7 @@ import SellPanel from './features/sell/SellPanel.jsx';
 import InboxPage, { useUnreadCount } from './features/inbox/InboxPage.jsx';
 import PushNotifications from './features/inbox/PushNotifications.jsx';
 import { TopListPage } from './features/topLists/TopLists.jsx';
+import { PanelSlot } from './components/shell/SidePanel.jsx';
 
 function Placeholder({ title, note }) {
   return (
@@ -41,6 +42,13 @@ export default function App() {
   const [panel, setPanel] = useState(null);
   // modal: null | { type: 'cancel' | 'resume', plan } | { type: 'success', title, text }
   const [modal, setModal] = useState(null);
+  // The column next to the page that side panels render into (see SidePanel.jsx)
+  const [panelSlot, setPanelSlot] = useState(null);
+  const contentRef = useRef(null);
+  const scrollTop = () => {
+    window.scrollTo(0, 0);
+    contentRef.current?.scrollTo(0, 0);
+  };
 
   const openSetup = (productId) => setPanel({ type: 'setup', productId, key: Date.now() });
   const closePanel = () => setPanel(null);
@@ -54,7 +62,7 @@ export default function App() {
     if (nextSection === 'portfolio' && nextTab) setTab(nextTab);
     if (nextSection === 'inbox' && nextTab) setInboxTab(nextTab);
     setPanel(null);
-    window.scrollTo(0, 0);
+    scrollTop();
   };
   const openTopList = (kind) => {
     setTopListKind(kind);
@@ -70,19 +78,17 @@ export default function App() {
   };
 
   return (
+    <PanelSlot.Provider value={panelSlot}>
     <div className="app">
       {!isMobile && (
         <SideNav active={navActive} badges={{ inbox: unread }} onNavigate={(id) => (id === 'portfolio' || id === 'inbox') && goTo(id)} />
       )}
       <main className="app-main">
-        {isMobile ? (
-          <MobileNavBar onBack={() => goTo('portfolio', 'portfolio')} />
-        ) : (
-          <>
-            <SearchBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />
-            <AccountOverview />
-          </>
-        )}
+        {!isMobile && <SearchBar onPlaceOrder={(id) => id === 'autoInvest' && openSetup()} />}
+        {/* Below the search bar: the page, and the side panel column that pushes it left */}
+        <div className="app-body">
+          <div className="app-content" ref={contentRef}>
+        {isMobile ? <MobileNavBar onBack={() => goTo('portfolio', 'portfolio')} /> : <AccountOverview />}
 
         {section === 'portfolio' && (
           <>
@@ -105,7 +111,7 @@ export default function App() {
             onAutoInvest={openSetup}
             onSwitch={(kind) => {
               setTopListKind(kind);
-              window.scrollTo(0, 0);
+              scrollTop();
             }}
           />
         )}
@@ -118,6 +124,9 @@ export default function App() {
             onGoToAutoInvest={() => goTo('portfolio', 'autoInvest')}
           />
         )}
+          </div>
+          <div className="app-panel-slot" ref={setPanelSlot} />
+        </div>
       </main>
       {isMobile && (
         <MobileTabBar
@@ -128,7 +137,6 @@ export default function App() {
         />
       )}
 
-      {panel && <div className="side-panel-scrim" onClick={closePanel} />}
       {panel?.type === 'setup' && (
         <SetupPanel key={panel.key} productId={panel.productId} onClose={closePanel} onGoToAutoInvest={() => goTo('portfolio', 'autoInvest')} />
       )}
@@ -153,5 +161,6 @@ export default function App() {
       />
       <PushNotifications onOpen={(target) => goTo('inbox', target)} />
     </div>
+    </PanelSlot.Provider>
   );
 }

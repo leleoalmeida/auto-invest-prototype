@@ -66,6 +66,8 @@ and upload the `dist/` folder.
   with the **+** button (opens Place order → Auto Invest), full-screen setup, Auto Invest as lists with a summary
   carousel, tap a plan for its *Plan information* page (with the `⋯` actions), and the Portfolio tab as lists where
   tapping a row reveals its Sell button.
+- **Side panels** (setup, edit, pause, sell, Inbox details) open on the right below the search bar and push the page
+  to the left, as in the Core Library "Place order panel"; there is no overlay. On mobile they are full-screen pages.
 - An amount below the € 1 minimum turns red with "Enter an amount equal to or higher than €1".
 - Everything you do (plans and demo settings) is saved in the browser (localStorage). **Reset demo** inside the demo
   panel returns to the starting data.
@@ -83,6 +85,7 @@ src/
   components/ui/            ← Button, IconButton, SelectionDropdown, DropdownMenu, Modal, Alert…
   components/shell/         ← side nav, search bar + Place order menu, account overview, Portfolio tabs
   components/shell/MobileShell.jsx ← mobile top bar, bottom tab bar, "+" sheet
+  components/shell/SidePanel.jsx   ← side panel frame: opens beside the page and pushes it left (no overlay)
   components/demo/          ← the Demo panel (switches, fast-forward clock, Reset demo)
   features/setup/           ← the "Set up Auto Invest" side panel and all its steps (also used for Edit)
   features/autoInvest/      ← the Auto Invest tab and the pause / resume / cancel actions

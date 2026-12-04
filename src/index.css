@@ -1,5 +1,18 @@
 /* App-level layout. Component styles live next to each component. */
 .app-main { margin-left: 80px; min-height: 100vh; }
+/* Wide-screen breakpoints are container queries on the page area, so they follow the space left by a side panel. */
+.app-content { container: page / inline-size; }
+
+/* Desktop frame: the search bar on top; below it the page scrolls on its own, and an open side panel
+   takes a 360px column on the right, pushing the page (and the account overview) to the left. */
+@media (min-width: 768px) {
+  .app-main { height: 100vh; display: flex; flex-direction: column; }
+  .app-body { flex: 1; min-height: 0; display: flex; }
+  .app-content { flex: 1; min-width: 0; overflow-y: auto; }
+  .app-panel-slot { flex-shrink: 0; width: 360px; overflow: hidden; animation: panel-open 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .app-panel-slot:empty { display: none; }
+}
+@keyframes panel-open { from { width: 0; } }
 
 .placeholder { display: flex; flex-direction: column; gap: 8px; padding: 40px 140px; }
 

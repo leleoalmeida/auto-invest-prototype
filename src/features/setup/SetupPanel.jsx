@@ -43,6 +43,7 @@ import gearError from '../../assets/icons/gear-error.svg';
 import gearMaintenance from '../../assets/icons/gear-maintenance.svg';
 import checkAnimation from '../../assets/check-animation.mp4';
 import './setup.css';
+import SidePanel from '../../components/shell/SidePanel.jsx';
 
 /* Shared header: optional Back link, title, close button. */
 export function PanelHeader({ title, onBack, onClose }) {
@@ -571,7 +572,7 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
   };
 
   return (
-    <aside className="side-panel" aria-label={title}>
+    <SidePanel label={title}>
       {isMobile ? (
         // Mobile (Figma "Mobile - Setup Auto Invest"): the app's blue bar; its back chevron steps back or closes.
         <MobileNavBar onBack={canGoBack && !statusStep ? back : onClose} />
@@ -649,6 +650,6 @@ export default function SetupPanel({ mode = 'create', plan, productId, onClose, 
           />
         )}
       </div>
-    </aside>
+    </SidePanel>
   );
 }

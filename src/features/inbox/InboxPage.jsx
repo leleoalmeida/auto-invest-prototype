@@ -27,6 +27,7 @@ import magnifyingGlass from '../../assets/icons/magnifying-glass.svg';
 import '../portfolio/portfolio.css';
 import '../sell/sell.css';
 import './inbox.css';
+import SidePanel from '../../components/shell/SidePanel.jsx';
 
 const n2 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const n3 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -111,13 +112,12 @@ function DetailPanel({ title, onClose, children }) {
   const isMobile = useIsMobile();
   return (
     <>
-      {!isMobile && <div className="side-panel-scrim" onClick={onClose} />}
-      <aside className="side-panel" aria-label={title}>
+      <SidePanel label={title}>
         {isMobile ? <MobileNavBar onBack={onClose} /> : <PanelHeader title={title} onClose={onClose} />}
         <div className="side-panel__scroll">
           <div className="sell-block">{children}</div>
         </div>
-      </aside>
+      </SidePanel>
     </>
   );
 }

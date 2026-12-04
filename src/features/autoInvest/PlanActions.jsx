@@ -12,6 +12,7 @@ import modalCloseButton from '../../assets/icons/modal-close-button.svg';
 import modalCheck from '../../assets/icons/modal-check.svg';
 import visualCalendar from '../../assets/icons/visual-calendar.svg';
 import '../setup/setup.css';
+import SidePanel from '../../components/shell/SidePanel.jsx';
 
 /* Dates offered for pausing: today + the next 12 months, month by month. */
 function pauseOptions(from) {
@@ -43,7 +44,7 @@ export function PausePanel({ plan, onClose, onDone }) {
   };
 
   return (
-    <aside className="side-panel" aria-label="Pause plan">
+    <SidePanel label="Pause plan">
       <div className="panel-header">
         <p className="panel-header__title body-medium">{editing ? 'Edit pause dates' : 'Pause plan'}</p>
         <IconButton src={closeButton} label="Close" onClick={onClose} />
@@ -79,7 +80,7 @@ export function PausePanel({ plan, onClose, onDone }) {
           {editing ? 'Save pause dates' : 'Pause plan'}
         </Button>
       </div>
-    </aside>
+    </SidePanel>
   );
 }
 

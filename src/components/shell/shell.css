@@ -129,8 +129,9 @@
 
 /* Account overview -------------------------------------------------------- */
 .overview {
+  overflow-x: auto;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   padding: var(--space-030) 32px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -146,16 +147,16 @@
 .overview__orders .h4 { width: 11px; text-align: right; }
 .overview__settings { display: flex; align-items: center; gap: var(--space-020); }
 
-@media (max-width: 1800px) {
+@container page (max-width: 1720px) {
   .overview__list { padding-left: 0; gap: var(--space-040); }
   .overview__orders-label { width: auto; }
 }
-@media (max-width: 1400px) {
+@container page (max-width: 1320px) {
   .stat { width: auto !important; }
 }
 
 /* Tabs -------------------------------------------------------------------- */
-.tabbar { display: flex; justify-content: center; padding: 0 32px; background: var(--surface); box-shadow: 0 1px 0 var(--border-subdued), 0 4px 8px rgba(0,0,0,0.03); }
+.tabbar { display: flex; justify-content: safe center; padding: 0 32px; background: var(--surface); box-shadow: 0 1px 0 var(--border-subdued), 0 4px 8px rgba(0,0,0,0.03); }
 .tabbar__inner { display: flex; gap: var(--space-080); flex: 1; max-width: 1600px; padding-left: 108px; }
 .tab {
   display: flex;
@@ -170,7 +171,7 @@
 }
 .tab:hover { color: var(--text); }
 .tab.is-active { color: var(--text); border-bottom-color: var(--interactive); }
-@media (max-width: 1500px) { .tabbar__inner { padding-left: 0; } }
+@container page (max-width: 1420px) { .tabbar__inner { padding-left: 0; } }
 
 @media (max-width: 767px) {
   .tabbar { position: sticky; top: 60px; z-index: 15; padding: 0 var(--space-060); overflow-x: auto; }

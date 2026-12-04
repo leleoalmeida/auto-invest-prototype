@@ -25,6 +25,7 @@ import statusDot from '../../assets/icons/status-dot.svg';
 import chevronDown from '../../assets/icons/chevron-down.svg';
 import more from '../../assets/icons/more.svg';
 import './sell.css';
+import SidePanel from '../../components/shell/SidePanel.jsx';
 
 const qty6 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 6, maximumFractionDigits: 6 });
 const n3 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -275,7 +276,7 @@ export default function SellPanel({ productId, onClose, onDone }) {
 
   const title = qty === null ? 'Place order' : 'Check order';
   return (
-    <aside className="side-panel" aria-label={title}>
+    <SidePanel label={title}>
       {isMobile ? <MobileNavBar onBack={qty === null ? onClose : () => setQty(null)} /> : <PanelHeader title={title} onClose={onClose} />}
       <div className="side-panel__scroll">
         {qty === null ? (
@@ -284,6 +285,6 @@ export default function SellPanel({ productId, onClose, onDone }) {
           <CheckOrder position={position} draft={draft} qty={qty} onCancel={() => setQty(null)} onConfirm={confirm} />
         )}
       </div>
-    </aside>
+    </SidePanel>
   );
 }

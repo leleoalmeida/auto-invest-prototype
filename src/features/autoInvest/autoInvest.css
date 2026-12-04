@@ -1,6 +1,6 @@
-.ai-page { display: flex; justify-content: center; padding: 0 32px 80px; }
-.ai-page__inner { flex: 1; max-width: 1600px; padding: 0 108px; display: flex; flex-direction: column; }
-@media (max-width: 1500px) { .ai-page__inner { padding: 0; } }
+.ai-page { display: flex; justify-content: safe center; padding: 0 32px 80px; }
+.ai-page__inner { flex: 1; min-width: 0; max-width: 1600px; padding: 0 108px; display: flex; flex-direction: column; }
+@container page (max-width: 1420px) { .ai-page__inner { padding: 0; } }
 
 .ai-page__header { display: flex; flex-direction: column; gap: 8px; padding-top: 40px; }
 .ai-title { font-size: 24px; line-height: 32px; font-weight: 400; }
@@ -73,7 +73,8 @@
 .ai-table .align-right { text-align: right; }
 .ai-table .col-product,
 .ai-table th:first-child { width: 28%; border-right: 1px solid var(--border); }
-.ai-table td.col-product { font-weight: 500; }
+.ai-table td.col-product { font-weight: 500; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ai-table .product-cell { min-width: 0; }
 .ai-table .col-actions { width: 48px; text-align: right; }
 .ai-table .is-disabled { opacity: 0.35; display: inline-block; }
 

@@ -1,24 +1,12 @@
 /* Side panel frame -------------------------------------------------------- */
-.side-panel-scrim {
-  position: fixed;
-  inset: 0 0 0 80px;
-  background: rgba(15, 23, 26, 0.16);
-  z-index: 25;
-  animation: fade-in 0.2s ease-out;
-}
+/* Desktop: lives in .app-panel-slot (index.css), beside the page and below the search bar. */
 .side-panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
   width: 360px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--surface);
   border-left: 1px solid var(--border);
-  box-shadow: var(--shadow-prominent);
-  z-index: 26;
-  animation: slide-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes slide-in { from { transform: translateX(100%); } }
 .side-panel__scroll { flex: 1; overflow-y: auto; }
@@ -205,8 +193,7 @@
 
 @media (max-width: 767px) {
   /* Panels become full-screen pages */
-  .side-panel { width: 100%; border-left: 0; box-shadow: none; z-index: 40; }
-  .side-panel-scrim { display: none; }
+  .side-panel { position: fixed; inset: 0; width: 100%; height: auto; border-left: 0; z-index: 40; animation: slide-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .amount-presets { width: 100%; gap: 12px; }
   .amount-presets .chip { flex: 1; height: 44px; padding: 0; box-shadow: var(--shadow-subtle); }
 }
