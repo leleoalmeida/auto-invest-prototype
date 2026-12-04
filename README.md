@@ -4,6 +4,8 @@ A clickable, stateful prototype of DEGIRO **Auto Invest** (recurring investment 
 "Refined Designs" page of the Figma file *Investment Plans – PXC-21*. Scope is **shares and ETFs** (the
 "Only ETFs – MVP launch" restriction is deliberately ignored), desktop and mobile web.
 
+**Live:** https://leleoalmeida.github.io/auto-invest-prototype/ (redeploys automatically on every push to `main`).
+
 It is a prototype, not production code: there is no backend; all data is fake and lives in the browser.
 
 ## Run it
